@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Jesse Clips (@jesseclips._) — Short-Form, Motion & Custom Web Studio</title>
+
+  <!-- Google Fonts: Space Grotesk, Instrument Serif (Italic), JetBrains Mono, Bangers (Logo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0b0b0c',
+            charcoal: '#141417',
+            ember: '#e84a27',
+            emberbright: '#ff5e2b',
+            emberdeep: '#9e2810',
+            cream: '#f4f4f2',
+            zincmute: '#8e8e93',
+          },
+          fontFamily: {
+            sans: ['"Space Grotesk"', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-obsidian: #0b0b0c;
+      --surface-glass: rgba(20, 20, 23, 0.72);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --ember: #e84a27;
+      --ember-bright: #ff5e2b;
+      --cream: #f4f4f2;
+      --zinc-mute: #8e8e93;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      background-color: var(--bg-obsidian);
+      color: var(--cream);
+      font-family: 'Space Grotesk', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Animated SVG Film Grain Overlay */
+    .film-grain {
+      position: fixed;
+      inset: -50%;
+      width: 200%;
+      height: 200%;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: grainShift 8s steps(10) infinite;
+    }
+    @keyframes grainShift {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-2%, 2%); }
+      40% { transform: translate(2%, -2%); }
+      60% { transform: translate(-1%, -1%); }
+      80% { transform: translate(1%, 2%); }
+    }
+
+    /* Elevated Charcoal Glass Card + Cursor Spotlight */
+    .glass-card {
+      background: var(--surface-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .spotlight-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+    }
+    .spotlight-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(232, 74, 39, 0.18), transparent 65%);
+      z-index: 1;
+    }
+    .spotlight-card:hover::before { opacity: 1; }
+    .spotlight-card:hover { border-color: rgba(232, 74, 39, 0.42); }
+    .spotlight-card:active { transform: scale(0.985); }
+
+    /* Corner Cutout Logo Spring-Tilt */
+    .logo-spring {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+    }
+    .logo-spring:hover {
+      transform: scale(1.08) rotate(-5deg);
+      filter: drop-shadow(0 0 14px rgba(232, 74, 39, 0.55));
+    }
+    .logo-spring:active { transform: scale(0.94) rotate(3deg); }
+
+    /* Spinning 3D CSS Wireframe Cube */
+    .cube-scene {
+      width: 18px; height: 18px; perspective: 120px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .cube-3d {
+      width: 12px; height: 12px; position: relative;
+      transform-style: preserve-3d;
+      animation: spinCube 7s linear infinite;
+    }
+    .cube-face {
+      position: absolute; width: 12px; height: 12px;
+      border: 1px solid rgba(244, 244, 242, 0.72);
+      background: rgba(232, 74, 39, 0.06);
+    }
+    .cube-face:nth-child(1) { transform: rotateY(0deg) translateZ(6px); border-color: #e84a27; }
+    .cube-face:nth-child(2) { transform: rotateY(90deg) translateZ(6px); }
+    .cube-face:nth-child(3) { transform: rotateY(180deg) translateZ(6px); }
+    .cube-face:nth-child(4) { transform: rotateY(-90deg) translateZ(6px); }
+    .cube-face:nth-child(5) { transform: rotateX(90deg) translateZ(6px); border-color: #ff5e2b; }
+    .cube-face:nth-child(6) { transform: rotateX(-90deg) translateZ(6px); }
+    @keyframes spinCube {
+      0% { transform: rotateX(22deg) rotateY(0deg); }
+      100% { transform: rotateX(22deg) rotateY(360deg); }
+    }
+
+    /* After Effects Viewfinder Crop Marks */
+    .hud-crop { position: relative; }
+    .hud-crop::before, .hud-crop::after {
+      content: ''; position: absolute; width: 14px; height: 14px; pointer-events: none;
+      border-color: rgba(232, 74, 39, 0.65); border-style: solid;
+    }
+    .hud-crop::before { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+    .hud-crop::after { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+
+    /* Liquid Chrome Centerpiece */
+    .liquid-chrome {
+      background: linear-gradient(110deg, #3a3a40 0%, #c0c0ca 18%, #ffffff 32%, #686872 44%, #e84a27 52%, #ffffff 64%, #8a8a95 78%, #2b2b30 100%);
+      background-size: 240% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: chromeSweep 5.5s ease-in-out infinite;
+      filter: drop-shadow(0 10px 30px rgba(232, 74, 39, 0.24));
+    }
+    @keyframes chromeSweep {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    /* Hollow Footer Wordmark */
+    .hollow-wordmark {
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(244, 244, 242, 0.25);
+      background: linear-gradient(90deg, transparent 0%, rgba(232, 74, 39, 0.35) 50%, transparent 100%);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      animation: chromeSweep 7s linear infinite;
+    }
+
+    /* Waving Ember Aurora inside Hero & CTA */
+    .ember-aurora {
+      background: radial-gradient(ellipse at 22% 30%, rgba(232, 74, 39, 0.42), transparent 58%),
+                  radial-gradient(ellipse at 80% 70%, rgba(158, 40, 16, 0.48), transparent 60%),
+                  radial-gradient(ellipse at 50% 50%, rgba(255, 94, 43, 0.2), transparent 65%);
+      background-size: 160% 160%;
+      animation: auroraWave 9s ease-in-out infinite alternate;
+    }
+    @keyframes auroraWave {
+      0% { background-position: 0% 30%; transform: scale(1); }
+      50% { background-position: 100% 70%; transform: scale(1.04); }
+      100% { background-position: 20% 80%; transform: scale(1); }
+    }
+
+    /* Kinetic Marquee */
+    .marquee-track {
+      display: flex; width: max-content;
+      animation: marqueeScroll 24s linear infinite;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Pill Progress Bar */
+    @keyframes pillProgress { 0% { width: 0%; } 100% { width: 100%; } }
+    .pill-progress-bar { animation: pillProgress 4.5s linear forwards; }
+
+    /* Scroll-Illuminating Manifesto Word */
+    .manifesto-word { opacity: 0.22; color: #f4f4f2; transition: opacity 0.35s ease, color 0.35s ease; }
+    .manifesto-word.lit { opacity: 1; }
+    .manifesto-word.lit-accent { opacity: 1; color: #ff5e2b; }
+
+    /* Page Transition Curtain */
+    #page-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: #0b0b0c;
+      border-bottom: 2px solid #e84a27;
+      transform: translateY(-105%);
+      pointer-events: none;
+      transition: transform 0.26s cubic-bezier(0.76, 0, 0.24, 1);
+    }
+    #page-curtain.show { transform: translateY(0%); }
+
+    /* SPA Page Enter */
+    .page-section { display: none; animation: pageFadeUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .page-section.active { display: block; }
+    @keyframes pageFadeUp {
+      0% { opacity: 0; transform: translateY(16px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Shake Animation for Wrong Admin Password */
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake { animation: shakeX 0.38s ease-in-out; }
+
+    /* Scrollbars */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #0b0b0c; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #2c2c30; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #e84a27; }
+
+    #toast-box { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease; }
+  </style>
+</head>
+<body class="bg-obsidian text-cream antialiased selection:bg-ember selection:text-white min-h-screen relative">
+
+  <!-- Hidden Inline SVG Definition: Exact "J CLIPS" Comic Cutout Logo -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
+    <defs>
+      <symbol id="j-clips-logo" viewBox="0 0 220 220">
+        <g stroke-linejoin="round" stroke-linecap="round">
+          <path d="M 85 22 L 166 22 L 166 135 C 166 176 138 198 96 198 C 58 198 38 175 36 140 L 74 134 C 75 150 83 158 96 158 C 110 158 119 149 119 131 L 119 62 L 85 62 Z"
+                fill="#2463a8" stroke="#000000" stroke-width="11" />
+          <g stroke="#000000" stroke-width="2.6" opacity="0.9">
+            <line x1="87" y1="36" x2="101" y2="23" /><line x1="87" y1="48" x2="112" y2="23" />
+            <line x1="90" y1="58" x2="118" y2="30" /><line x1="101" y1="58" x2="122" y2="37" />
+            <line x1="136" y1="23" x2="164" y2="51" /><line x1="146" y1="23" x2="164" y2="41" />
+            <line x1="154" y1="23" x2="164" y2="33" /><line x1="126" y1="23" x2="164" y2="61" />
+            <line x1="121" y1="68" x2="136" y2="53" /><line x1="121" y1="79" x2="140" y2="60" />
+            <line x1="121" y1="90" x2="136" y2="75" /><line x1="121" y1="114" x2="141" y2="94" />
+            <line x1="121" y1="125" x2="145" y2="101" /><line x1="146" y1="126" x2="164" y2="108" />
+            <line x1="151" y1="136" x2="164" y2="123" />
+          </g>
+          <g font-family="'Bangers', Impact, sans-serif" font-size="52" font-weight="900" letter-spacing="1" text-anchor="middle">
+            <text x="56" y="156" transform="rotate(28 56 156)" fill="#000" stroke="#000" stroke-width="13">C</text>
+            <text x="82" y="179" transform="rotate(14 82 179)" fill="#000" stroke="#000" stroke-width="13">L</text>
+            <text x="108" y="186" transform="rotate(-2 108 186)" fill="#000" stroke="#000" stroke-width="13">I</text>
+            <text x="133" y="179" transform="rotate(-17 133 179)" fill="#000" stroke="#000" stroke-width="13">P</text>
+            <text x="157" y="156" transform="rotate(-33 157 156)" fill="#000" stroke="#000" stroke-width="13">S</text>
+            <text x="56" y="156" transform="rotate(28 56 156)" fill="#ea580c" stroke="#f59e0b" stroke-width="6">C</text>
+            <text x="82" y="179" transform="rotate(14 82 179)" fill="#ea580c" stroke="#f59e0b" stroke-width="6">L</text>
+            <text x="108" y="186" transform="rotate(-2 108 186)" fill="#ea580c" stroke="#f59e0b" stroke-width="6">I</text>
+            <text x="133" y="179" transform="rotate(-17 133 179)" fill="#ea580c" stroke="#f59e0b" stroke-width="6">P</text>
+            <text x="157" y="156" transform="rotate(-33 157 156)" fill="#ea580c" stroke="#f59e0b" stroke-width="6">S</text>
+            <text x="56" y="156" transform="rotate(28 56 156)" fill="#e5cf1e">C</text>
+            <text x="82" y="179" transform="rotate(14 82 179)" fill="#e5cf1e">L</text>
+            <text x="108" y="186" transform="rotate(-2 108 186)" fill="#e5cf1e">I</text>
+            <text x="133" y="179" transform="rotate(-17 133 179)" fill="#e5cf1e">P</text>
+            <text x="157" y="156" transform="rotate(-33 157 156)" fill="#e5cf1e">S</text>
+          </g>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- 60fps Interactive Liquid Ember Wave & Sparks Canvas -->
+  <canvas id="ember-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+  <div class="film-grain"></div>
+  <div id="page-curtain"></div>
+
+  <!-- =====================================================================
+       TOP FLOATING GLASS HEADER (NO PUBLIC ADMIN LINKS)
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 px-3 sm:px-6 pt-3 pb-2">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <!-- Top-Left Cutout Logo Badge -->
+      <button onclick="navigateTo('home')" class="glass-card logo-spring flex items-center gap-2 px-2.5 py-1.5 rounded-2xl focus:outline-none" aria-label="Jesse Clips Home">
+        <svg class="w-9 h-9 sm:w-10 sm:h-10 flex-shrink-0"><use href="#j-clips-logo"></use></svg>
+        <div class="text-left pr-1.5 hidden sm:block leading-tight">
+          <div id="hdr-brand" class="text-xs sm:text-sm font-semibold tracking-wide text-cream">JESSE CLIPS</div>
+          <div id="hdr-handle" class="font-mono text-[10px] text-zincmute">@jesseclips._</div>
+        </div>
+      </button>
+
+      <!-- Desktop Center Pill Nav -->
+      <nav class="hidden md:flex items-center gap-1 glass-card p-1.5 rounded-full" aria-label="Primary Navigation">
+        <button data-nav="home" onclick="navigateTo('home')" class="nav-pill px-4 py-1.5 rounded-full text-xs font-medium tracking-wide transition">Home</button>
+        <button data-nav="works" onclick="navigateTo('works')" class="nav-pill px-4 py-1.5 rounded-full text-xs font-medium tracking-wide transition">Works</button>
+        <button data-nav="subsites" onclick="navigateTo('subsites')" class="nav-pill px-4 py-1.5 rounded-full text-xs font-medium tracking-wide transition">Sub-Sites</button>
+        <button data-nav="pdfs" onclick="navigateTo('pdfs')" class="nav-pill px-4 py-1.5 rounded-full text-xs font-medium tracking-wide transition">PDFs</button>
+        <button data-nav="pay" onclick="navigateTo('pay')" class="nav-pill px-4 py-1.5 rounded-full text-xs font-medium tracking-wide transition">Payments</button>
+        <button data-nav="more" onclick="navigateTo('more')" class="nav-pill px-4 py-1.5 rounded-full text-xs font-medium tracking-wide transition">More</button>
+      </nav>
+
+      <!-- Top-Right CTA + Mobile Drawer Button -->
+      <div class="flex items-center gap-2">
+        <button onclick="navigateTo('pay')" class="glass-card hover:border-ember/60 flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full transition active:scale-95">
+          <span class="w-7 h-7 rounded-full bg-ember flex items-center justify-center text-white shadow-[0_0_14px_rgba(232,74,39,0.65)]">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          </span>
+          <span class="text-xs sm:text-sm font-medium text-cream whitespace-nowrap">Start a project</span>
+        </button>
+
+        <button onclick="toggleDrawer(true)" class="md:hidden glass-card w-10 h-10 rounded-xl flex flex-col items-center justify-center gap-1.5 active:scale-95" aria-label="Menu">
+          <span class="w-4 h-0.5 bg-cream rounded-full"></span>
+          <span class="w-4 h-0.5 bg-cream rounded-full"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Full-Screen Glass Drawer -->
+  <div id="mobile-drawer" class="fixed inset-0 z-50 hidden bg-obsidian/95 backdrop-blur-2xl flex-col justify-between p-6">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <svg class="w-10 h-10"><use href="#j-clips-logo"></use></svg>
+        <span class="font-mono text-xs tracking-widest text-zincmute uppercase">NAVIGATION</span>
+      </div>
+      <button onclick="toggleDrawer(false)" class="glass-card w-10 h-10 rounded-xl flex items-center justify-center text-cream">✕</button>
+    </div>
+    <div class="space-y-3 my-auto">
+      <button onclick="drawerGo('home')" class="w-full text-left py-2.5 border-b border-white/10 flex justify-between items-baseline"><span class="text-3xl font-light">01. Home</span><span class="font-serif italic text-zincmute">Studio</span></button>
+      <button onclick="drawerGo('works')" class="w-full text-left py-2.5 border-b border-white/10 flex justify-between items-baseline"><span class="text-3xl font-light">02. Works</span><span class="font-serif italic text-zincmute">Portfolio</span></button>
+      <button onclick="drawerGo('subsites')" class="w-full text-left py-2.5 border-b border-white/10 flex justify-between items-baseline"><span class="text-3xl font-light">03. Sub-Sites</span><span class="font-serif italic text-zincmute">Websites</span></button>
+      <button onclick="drawerGo('pdfs')" class="w-full text-left py-2.5 border-b border-white/10 flex justify-between items-baseline"><span class="text-3xl font-light">04. PDFs</span><span class="font-serif italic text-zincmute">Vault</span></button>
+      <button onclick="drawerGo('pay')" class="w-full text-left py-2.5 border-b border-white/10 flex justify-between items-baseline"><span class="text-3xl font-light">05. Payments</span><span class="font-serif italic text-zincmute">Pricing</span></button>
+      <button onclick="drawerGo('more')" class="w-full text-left py-2.5 border-b border-white/10 flex justify-between items-baseline"><span class="text-3xl font-light">06. More</span><span class="font-serif italic text-zincmute">Contact</span></button>
+    </div>
+    <div class="font-mono text-xs text-zincmute flex justify-between">
+      <a id="drawer-ig" href="https://instagram.com/jesseclips._" target="_blank" class="text-emberbright">@jesseclips._ ↗</a>
+      <span>JESSE CLIPS</span>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MAIN SPA CONTENT CONTAINER
+       ===================================================================== -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-9 pb-28 md:pb-16">
+
+    <!-- 1. HOME SUBPAGE -->
+    <section id="page-home" class="page-section active space-y-16 sm:space-y-24">
+      <!-- Hero Card with Liquid Ember Aurora -->
+      <div class="relative rounded-3xl overflow-hidden border border-white/10 bg-charcoal/55 p-6 sm:p-10 lg:p-14">
+        <div class="ember-aurora absolute inset-0 opacity-65 pointer-events-none"></div>
+        <div class="relative z-10 space-y-7">
+          <!-- Top Status Pill -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-obsidian/70 border border-white/10">
+              <span class="w-2 h-2 rounded-full bg-emberbright animate-pulse shadow-[0_0_10px_#ff5e2b]"></span>
+              <span id="hero-status" class="font-mono text-[11px] tracking-wider text-cream uppercase">OPEN FOR PROJECTS · @jesseclips._</span>
+            </div>
+          </div>
+
+          <!-- Editorial Headline -->
+          <div class="space-y-3">
+            <h1 class="text-4xl sm:text-6xl lg:text-7xl font-light tracking-tight leading-[1.04] text-cream max-w-4xl">
+              <span id="hero-top">VIDEO EDITING, MOTION & CUSTOM WEB THAT</span>
+              <span id="hero-italic" class="font-serif italic text-emberbright font-normal block sm:inline"> hits different.</span>
+            </h1>
+            <p id="hero-sub" class="text-sm sm:text-base text-cream/75 max-w-xl leading-relaxed">
+              Short-form edits, kinetic motion graphics, and custom interactive websites built for creators, brands, and unforgettable moments.
+            </p>
+          </div>
+
+          <!-- Liquid Chrome Centerpiece -->
+          <div class="py-1 select-none">
+            <div id="hero-chrome" class="liquid-chrome font-sans font-bold text-5xl sm:text-7xl lg:text-8xl tracking-[0.1em] uppercase leading-none">
+              JESSE CLIPS
+            </div>
+          </div>
+
+          <!-- Interactive "WHAT I CREATE" Category Switcher -->
+          <div class="space-y-3.5 pt-2">
+            <div class="font-mono text-[11px] tracking-[0.22em] text-zincmute uppercase">WHAT I CREATE</div>
+            <div class="flex flex-wrap gap-2" id="create-pills"></div>
+            <p id="create-desc" class="text-xs sm:text-sm text-cream/80 max-w-xl leading-relaxed"></p>
+          </div>
+
+          <!-- Primary CTA Row -->
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button onclick="navigateTo('works')" class="px-6 py-3.5 rounded-xl bg-cream hover:bg-white text-obsidian font-medium text-sm sm:text-base transition active:scale-95">
+              View my work →
+            </button>
+            <button onclick="navigateTo('subsites')" class="px-6 py-3.5 rounded-xl glass-card hover:border-ember/60 text-cream font-medium text-sm sm:text-base transition active:scale-95">
+              Explore Sub-Sites
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kinetic Infinite Marquee -->
+      <div class="-mx-4 sm:-mx-6 border-y border-white/10 py-3.5 overflow-hidden bg-charcoal/40">
+        <div class="marquee-track text-sm sm:text-base font-light tracking-wide text-cream/90">
+          <span class="mx-4">Instagram Reels</span><span class="text-ember">✦</span>
+          <span class="mx-4">Motion Graphics</span><span class="text-ember">✦</span>
+          <span class="mx-4">Custom Proposal Websites</span><span class="text-ember">✦</span>
+          <span class="mx-4">Cinematic Edits</span><span class="text-ember">✦</span>
+          <span class="mx-4">@jesseclips._</span><span class="text-ember">✦</span>
+          <span class="mx-4">Creator Packs & PDFs</span><span class="text-ember">✦</span>
+          <span class="mx-4">Instagram Reels</span><span class="text-ember">✦</span>
+          <span class="mx-4">Motion Graphics</span><span class="text-ember">✦</span>
+          <span class="mx-4">Custom Proposal Websites</span><span class="text-ember">✦</span>
+          <span class="mx-4">Cinematic Edits</span><span class="text-ember">✦</span>
+          <span class="mx-4">@jesseclips._</span><span class="text-ember">✦</span>
+          <span class="mx-4">Creator Packs & PDFs</span><span class="text-ember">✦</span>
+        </div>
+      </div>
+
+      <!-- Scroll-Illuminating Manifesto + KPI Stats -->
+      <div class="max-w-4xl mx-auto text-center space-y-10">
+        <div class="inline-flex items-center gap-2.5 font-mono text-[11px] tracking-[0.22em] text-zincmute uppercase">
+          <span class="cube-scene"><span class="cube-3d"><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span></span></span>
+          <span>HELLO, I AM JESSE CLIPS</span>
+        </div>
+        <p id="manifesto-text" class="text-2xl sm:text-4xl lg:text-5xl font-light leading-[1.22] tracking-tight"></p>
+        <div id="home-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-4 border-y border-white/10 py-6"></div>
+      </div>
+
+      <!-- Featured Works Preview -->
+      <div class="space-y-6">
+        <div class="flex items-end justify-between gap-4">
+          <div>
+            <div class="font-mono text-[11px] tracking-[0.2em] text-zincmute uppercase">SELECTED CUTS</div>
+            <h2 class="text-3xl sm:text-4xl font-light">WHERE FOOTAGE <span class="font-serif italic text-emberbright">takes shape.</span></h2>
+          </div>
+          <button onclick="navigateTo('works')" class="text-xs font-mono text-emberbright hover:underline">VIEW ALL →</button>
+        </div>
+        <div id="home-works-preview" class="divide-y divide-white/10 border-y border-white/10"></div>
+      </div>
+
+      <!-- Featured Sub-Websites Preview -->
+      <div class="space-y-6">
+        <div class="flex items-end justify-between gap-4">
+          <div>
+            <div class="font-mono text-[11px] tracking-[0.2em] text-zincmute uppercase">CUSTOM WEB EXPERIENCES</div>
+            <h2 class="text-3xl sm:text-4xl font-light">MY <span class="font-serif italic text-emberbright">sub-websites.</span></h2>
+          </div>
+          <button onclick="navigateTo('subsites')" class="text-xs font-mono text-emberbright hover:underline">EXPLORE ALL →</button>
+        </div>
+        <div id="home-subsites-preview" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </div>
+
+      <!-- Glowing Ember CTA Card -->
+      <div class="relative rounded-3xl overflow-hidden border border-white/10 p-8 sm:p-14 text-center space-y-5">
+        <div class="ember-aurora absolute inset-0 opacity-85 pointer-events-none"></div>
+        <div class="relative z-10 space-y-4">
+          <div class="inline-flex items-center gap-2.5 font-mono text-[11px] tracking-[0.22em] text-cream/85 uppercase">
+            <span class="cube-scene"><span class="cube-3d"><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span></span></span>
+            <span>AVAILABLE NOW</span>
+          </div>
+          <h2 class="text-4xl sm:text-6xl font-light tracking-tight">LET'S MAKE IT <span class="font-serif italic">happen.</span></h2>
+          <p class="text-sm sm:text-base text-cream/80 max-w-md mx-auto">Need a viral edit or a custom proposal/gift website? Pick a package or send your brief.</p>
+          <div class="flex items-center justify-center gap-3 pt-2">
+            <button onclick="navigateTo('pay')" class="px-7 py-3.5 rounded-xl bg-cream hover:bg-white text-obsidian font-medium text-sm transition active:scale-95">Start a project →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Editorial Footer (NO ADMIN LINKS) -->
+      <footer class="pt-8 border-t border-white/10 space-y-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div class="font-mono text-[11px] tracking-[0.2em] text-zincmute uppercase">GET IN TOUCH</div>
+            <a id="ftr-ig" href="https://instagram.com/jesseclips._" target="_blank" class="text-2xl sm:text-4xl font-light text-cream hover:text-emberbright transition inline-block mt-1">@JESSECLIPS._</a>
+          </div>
+          <div class="flex flex-wrap gap-4 text-xs font-mono text-zincmute">
+            <button onclick="navigateTo('works')" class="hover:text-cream">WORKS</button>
+            <button onclick="navigateTo('subsites')" class="hover:text-cream">SUB-SITES</button>
+            <button onclick="navigateTo('pdfs')" class="hover:text-cream">PDFS</button>
+            <button onclick="navigateTo('pay')" class="hover:text-cream">PAYMENTS</button>
+            <button onclick="navigateTo('more')" class="hover:text-cream">MORE</button>
+          </div>
+        </div>
+        <div class="pt-4 border-t border-white/10">
+          <div id="ftr-wordmark" class="hollow-wordmark font-sans font-bold text-5xl sm:text-8xl tracking-[0.08em] uppercase leading-none select-none">JESSE CLIPS</div>
+          <div class="mt-4 flex flex-wrap justify-between gap-2 font-mono text-[11px] text-zincmute">
+            <span>© 2026 JESSE CLIPS. ALL RIGHTS RESERVED.</span>
+            <span id="ftr-handle-sm">@jesseclips._</span>
+          </div>
+        </div>
+      </footer>
+    </section>
+
+    <!-- 2. WORKS SUBPAGE -->
+    <section id="page-works" class="page-section space-y-8">
+      <div class="space-y-3">
+        <div class="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.2em] text-zincmute uppercase">
+          <span class="cube-scene"><span class="cube-3d"><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span></span></span>
+          <span>PORTFOLIO — SELECTED CUTS</span>
+        </div>
+        <h2 class="text-4xl sm:text-5xl font-light">WHERE FOOTAGE <span class="font-serif italic text-emberbright">takes shape.</span></h2>
+      </div>
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="works-filters">
+        <button onclick="filterWorks('All')" data-wf="All" class="wf-btn px-4 py-2 rounded-full text-xs font-medium bg-cream text-obsidian whitespace-nowrap">All</button>
+        <button onclick="filterWorks('Reels / Shorts')" data-wf="Reels / Shorts" class="wf-btn px-4 py-2 rounded-full text-xs font-medium glass-card text-zincmute hover:text-cream whitespace-nowrap">Reels / Shorts</button>
+        <button onclick="filterWorks('Motion')" data-wf="Motion" class="wf-btn px-4 py-2 rounded-full text-xs font-medium glass-card text-zincmute hover:text-cream whitespace-nowrap">Motion</button>
+        <button onclick="filterWorks('Cinematic')" data-wf="Cinematic" class="wf-btn px-4 py-2 rounded-full text-xs font-medium glass-card text-zincmute hover:text-cream whitespace-nowrap">Cinematic</button>
+        <button onclick="filterWorks('Web')" data-wf="Web" class="wf-btn px-4 py-2 rounded-full text-xs font-medium glass-card text-zincmute hover:text-cream whitespace-nowrap">Web</button>
+      </div>
+      <div id="works-list" class="divide-y divide-white/10 border-y border-white/10"></div>
+    </section>
+
+    <!-- 3. SUB-WEBSITES SUBPAGE (PERSONAL CUSTOM WEBSITES GALLERY) -->
+    <section id="page-subsites" class="page-section space-y-8">
+      <div class="space-y-3">
+        <div class="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.2em] text-zincmute uppercase">
+          <span class="cube-scene"><span class="cube-3d"><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span></span></span>
+          <span>CUSTOM WEBSITES & EXPERIENCES</span>
+        </div>
+        <h2 class="text-4xl sm:text-5xl font-light">PERSONAL <span class="font-serif italic text-emberbright">sub-websites.</span></h2>
+        <p class="text-sm text-zincmute max-w-xl">Interactive websites I've built—from romantic proposal sites and birthday surprises to cinematic web experiences.</p>
+      </div>
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="filterSubsites('All')" data-sf="All" class="sf-btn px-4 py-2 rounded-full text-xs font-medium bg-cream text-obsidian whitespace-nowrap">All</button>
+        <button onclick="filterSubsites('Proposal & Romantic')" data-sf="Proposal & Romantic" class="sf-btn px-4 py-2 rounded-full text-xs font-medium glass-card text-zincmute hover:text-cream whitespace-nowrap">Proposal & Romantic</button>
+        <button onclick="filterSubsites('Gift Sites')" data-sf="Gift Sites" class="sf-btn px-4 py-2 rounded-full text-xs font-medium glass-card text-zincmute hover:text-cream whitespace-nowrap">Gift Sites</button>
+        <button onclick="filterSubsites('Web Projects')" data-sf="Web Projects" class="sf-btn px-4 py-2 rounded-full text-xs font-medium glass-card text-zincmute hover:text-cream whitespace-nowrap">Web Projects</button>
+      </div>
+      <div id="subsites-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- 4. PDF VAULT SUBPAGE -->
+    <section id="page-pdfs" class="page-section space-y-8">
+      <div class="space-y-4">
+        <div class="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.2em] text-zincmute uppercase">
+          <span class="cube-scene"><span class="cube-3d"><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span></span></span>
+          <span>ASSETS — FREE & PREMIUM</span>
+        </div>
+        <h2 class="text-4xl sm:text-5xl font-light">THE <span class="font-serif italic text-emberbright">PDF vault.</span></h2>
+        <div id="pdf-stats" class="flex items-center gap-8 pt-1"></div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 justify-between">
+        <div class="glass-card p-1 rounded-full inline-flex gap-1 self-start">
+          <button onclick="filterPdfs('all')" data-pf="all" class="pf-btn px-4 py-1.5 rounded-full text-xs bg-white/15 text-cream font-medium">All</button>
+          <button onclick="filterPdfs('free')" data-pf="free" class="pf-btn px-4 py-1.5 rounded-full text-xs text-zincmute hover:text-cream">Free</button>
+          <button onclick="filterPdfs('paid')" data-pf="paid" class="pf-btn px-4 py-1.5 rounded-full text-xs text-zincmute hover:text-cream">Paid</button>
+        </div>
+        <input id="pdf-search" type="text" oninput="renderPdfs()" placeholder="Search PDFs..." class="glass-card rounded-2xl px-4 py-2.5 text-sm text-cream placeholder:text-zincmute focus:outline-none focus:border-ember sm:w-64" />
+      </div>
+      <div id="pdfs-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- 5. PAYMENTS & PRICING SUBPAGE -->
+    <section id="page-pay" class="page-section space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-2">
+          <div class="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.2em] text-zincmute uppercase">
+            <span class="cube-scene"><span class="cube-3d"><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span><span class="cube-face"></span></span></span>
+            <span>PAYMENTS & BOOKING</span>
+          </div>
+          <h2 class="text-4xl sm:text-5xl font-light">START A <span class="font-serif italic text-emberbright">project.</span></h2>
+        </div>
+        <div class="glass-card p-1 rounded-full inline-flex self-start">
+          <button onclick="setCurrency('INR')" id="btn-inr" class="px-4 py-1.5 rounded-full text-xs font-medium bg-cream text-obsidian transition">INR (₹)</button>
+          <button onclick="setCurrency('USD')" id="btn-usd" class="px-4 py-1.5 rounded-full text-xs font-medium text-zincmute transition">USD ($)</button>
+        </div>
+      </div>
+
+      <div id="pricing-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+
+      <!-- Custom Amount Card -->
+      <div class="glass-card spotlight-card rounded-3xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <div class="font-mono text-[10px] text-emberbright uppercase tracking-widest">FLEXIBLE PAYMENT</div>
+          <h3 class="text-xl font-medium mt-0.5">Custom Agreed Amount</h3>
+          <p class="text-xs text-zincmute mt-1">Have a custom quote or want to pay for a special project? Enter the amount and pay directly.</p>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <span id="custom-sym" class="text-xl font-light">₹</span>
+          <input id="custom-amt-input" type="number" min="1" placeholder="Amount" class="w-32 bg-obsidian border border-white/15 rounded-xl px-3 py-2.5 font-mono text-sm text-cream focus:outline-none focus:border-ember" />
+          <button onclick="openCustomCheckout()" class="px-5 py-2.5 rounded-xl bg-ember hover:bg-emberbright text-cream text-sm font-medium whitespace-nowrap transition active:scale-95">Pay Now →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. MORE SUBPAGE -->
+    <section id="page-more" class="page-section space-y-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 glass-card rounded-3xl p-6 space-y-5">
+          <div class="flex items-center gap-4">
+            <svg class="w-16 h-16 flex-shrink-0"><use href="#j-clips-logo"></use></svg>
+            <div>
+              <h2 id="more-brand" class="text-2xl font-medium">Jesse Clips</h2>
+              <div id="more-handle" class="font-mono text-xs text-emberbright">@jesseclips._</div>
+              <div class="inline-flex items-center gap-1.5 mt-1.5 text-[11px] font-mono text-emerald-400">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>Available for projects</span>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-2.5">
+            <a id="more-ig-link" href="https://instagram.com/jesseclips._" target="_blank" class="flex items-center justify-between p-3.5 rounded-2xl bg-obsidian/80 hover:border-ember border border-white/10 transition text-sm">
+              <span>Instagram · @jesseclips._</span><span class="text-emberbright">↗</span>
+            </a>
+            <a id="more-email-link" href="mailto:jesseclips@example.com" class="flex items-center justify-between p-3.5 rounded-2xl bg-obsidian/80 hover:border-ember border border-white/10 transition text-sm">
+              <span id="more-email-txt">jesseclips@example.com</span><span class="text-zincmute">✉</span>
+            </a>
+            <button onclick="navigateTo('subsites')" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-obsidian/80 hover:border-ember border border-white/10 transition text-sm">
+              <span>Custom Sub-Websites</span><span class="text-zincmute">→</span>
+            </button>
+            <button onclick="navigateTo('pdfs')" class="w-full flex items-center justify-between p-3.5 rounded-2xl bg-obsidian/80 hover:border-ember border border-white/10 transition text-sm">
+              <span>PDF Vault</span><span class="text-zincmute">→</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-6">
+          <div class="glass-card rounded-3xl p-6 space-y-3">
+            <h3 class="text-xl font-medium">Frequently Asked Questions</h3>
+            <div class="space-y-2">
+              <div class="rounded-2xl bg-obsidian/70 border border-white/10 overflow-hidden">
+                <button onclick="toggleFaq(this)" class="w-full flex justify-between p-4 text-left text-sm font-medium"><span>How do I order a custom Proposal or Gift Website?</span><span class="faq-ic font-mono text-emberbright">+</span></button>
+                <div class="hidden px-4 pb-4 text-xs text-zincmute">Go to Payments, pick the Custom Website package (or message me on Instagram), share your photos/story, and I'll build and host it for you.</div>
+              </div>
+              <div class="rounded-2xl bg-obsidian/70 border border-white/10 overflow-hidden">
+                <button onclick="toggleFaq(this)" class="w-full flex justify-between p-4 text-left text-sm font-medium"><span>How fast is video edit delivery?</span><span class="faq-ic font-mono text-emberbright">+</span></button>
+                <div class="hidden px-4 pb-4 text-xs text-zincmute">Most Reels & Shorts are delivered within 24–48 hours with up to 2 rounds of revisions.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-3xl p-6 space-y-3">
+            <h3 class="text-xl font-medium">Start a Project</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="inq-name" type="text" placeholder="Your Name" class="bg-obsidian border border-white/10 rounded-xl px-4 py-2.5 text-sm text-cream" />
+              <input id="inq-ig" type="text" placeholder="Your Instagram @handle" class="bg-obsidian border border-white/10 rounded-xl px-4 py-2.5 text-sm font-mono text-cream" />
+            </div>
+            <textarea id="inq-msg" rows="2" placeholder="Tell me about your edit or custom website idea..." class="w-full bg-obsidian border border-white/10 rounded-xl px-4 py-2.5 text-sm text-cream"></textarea>
+            <button onclick="submitInquiry()" class="px-6 py-3 rounded-xl bg-ember hover:bg-emberbright text-cream font-medium text-sm transition active:scale-95">Copy & Open Instagram DM →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MOBILE FLOATING BOTTOM DOCK -->
+  <nav class="md:hidden fixed bottom-3 inset-x-3 z-40 glass-card rounded-2xl p-1.5 shadow-2xl" aria-label="Mobile Navigation">
+    <div class="grid grid-cols-6 gap-1">
+      <button data-mnav="home" onclick="navigateTo('home')" class="mnav-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-medium transition"><span>⌂</span><span>Home</span></button>
+      <button data-mnav="works" onclick="navigateTo('works')" class="mnav-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-medium transition"><span>▶</span><span>Works</span></button>
+      <button data-mnav="subsites" onclick="navigateTo('subsites')" class="mnav-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-medium transition"><span>◈</span><span>Sites</span></button>
+      <button data-mnav="pdfs" onclick="navigateTo('pdfs')" class="mnav-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-medium transition"><span>▤</span><span>PDFs</span></button>
+      <button data-mnav="pay" onclick="navigateTo('pay')" class="mnav-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-medium transition"><span>₹</span><span>Pay</span></button>
+      <button data-mnav="more" onclick="navigateTo('more')" class="mnav-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-medium transition"><span>⋯</span><span>More</span></button>
+    </div>
+  </nav>
+
+  <!-- UNIVERSAL MODAL (WORKS, PDF PREVIEW, CHECKOUT) -->
+  <div id="app-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/85 backdrop-blur-md p-0 sm:p-4" onclick="if(event.target===this) closeModal()">
+    <div class="w-full sm:max-w-2xl max-h-[90vh] glass-card rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+        <h3 id="modal-title" class="text-base sm:text-lg font-medium text-cream truncate pr-4">Modal</h3>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-ember flex items-center justify-center text-xs transition flex-shrink-0">✕</button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto custom-scroll space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN VIEW-ONLY PROPOSAL DEMO MODAL -->
+  <div id="proposal-demo-modal" oncontextmenu="return false;" class="fixed inset-0 z-[65] hidden flex-col justify-between bg-gradient-to-b from-[#13081a] via-[#1c0a18] to-[#09090b] p-5 sm:p-8 select-none overflow-y-auto">
+    <div class="max-w-3xl w-full mx-auto flex items-center justify-between gap-3">
+      <button onclick="closeProposalDemo()" class="px-4 py-2 rounded-full bg-white/10 hover:bg-ember text-cream text-xs font-medium backdrop-blur-md border border-white/15 transition active:scale-95">
+        ← Back to Jesse Clips
+      </button>
+      <span class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 font-mono text-[10px] tracking-widest text-rose-200 uppercase">
+        VIEW ONLY DEMO
+      </span>
+    </div>
+
+    <div class="max-w-xl w-full mx-auto my-auto py-10 text-center space-y-6">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-white/10 font-mono text-[10px] tracking-widest text-rose-300 uppercase">
+        ✦ INTERACTIVE PROPOSAL PREVIEW ✦
+      </div>
+      <h2 class="text-4xl sm:text-6xl font-serif italic text-cream leading-tight">
+        Will you be <span class="text-rose-400">mine forever?</span>
+      </h2>
+      <p class="text-sm sm:text-base text-cream/75 leading-relaxed">
+        Every laugh, every late-night talk, and every memory we've shared led me right here. I made this little corner of the internet just to ask you one question...
+      </p>
+      <div class="glass-card rounded-3xl p-6 border border-rose-400/25 space-y-4">
+        <div class="font-mono text-[10px] text-rose-300 uppercase tracking-widest">YOUR CUSTOM STORY, PHOTOS & MUSIC GO HERE</div>
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <button onclick="showToast('She said YES! ❤️ (Demo Preview)')" class="px-7 py-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-medium text-sm shadow-[0_0_25px_rgba(244,63,94,0.45)] transition active:scale-95">
+            Yes, Forever! ❤️
+          </button>
+          <button onmouseover="this.style.transform='translate('+(Math.random()*60-30)+'px,'+(Math.random()*30-15)+'px)'" class="px-6 py-3 rounded-xl bg-white/10 text-cream/70 text-sm transition">
+            No 🙈
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-3xl w-full mx-auto text-center font-mono text-[11px] text-cream/50">
+      VIEW-ONLY PREVIEW BY JESSE CLIPS · CLICK "← BACK TO JESSE CLIPS" TO RETURN
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       HIDDEN PASSWORD-PROTECTED ADMIN GATE & DASHBOARD
+       ===================================================================== -->
+  <div id="admin-lock-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-obsidian/95 backdrop-blur-2xl p-4">
+    <div id="admin-lock-box" class="w-full max-w-sm glass-card rounded-3xl p-7 space-y-5 border border-ember/40 shadow-[0_0_50px_rgba(232,74,39,0.2)]">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-ember/20 border border-ember/50 text-emberbright flex items-center justify-center mx-auto font-mono text-lg">⌘</div>
+        <h2 class="text-xl font-medium">Restricted Vault</h2>
+        <p class="text-xs text-zincmute">Enter your admin password to manage Jesse Clips.</p>
+      </div>
+      <div class="space-y-3">
+        <input id="admin-pw-input" type="password" placeholder="Password" onkeydown="if(event.key==='Enter') verifyAdminPassword()"
+               class="w-full bg-obsidian border border-white/15 rounded-xl px-4 py-3 text-sm text-cream focus:outline-none focus:border-ember" />
+        <div id="admin-pw-error" class="hidden text-xs text-red-400 font-mono text-center"></div>
+        <button onclick="verifyAdminPassword()" class="w-full py-3 rounded-xl bg-ember hover:bg-emberbright text-cream font-medium text-sm transition active:scale-95">Unlock Admin →</button>
+        <button onclick="exitAdmin()" class="w-full py-2 text-xs text-zincmute hover:text-cream transition">Return to Site</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-dashboard" class="fixed inset-0 z-[70] hidden bg-obsidian/98 backdrop-blur-2xl flex-col overflow-hidden">
+    <!-- Admin Header -->
+    <div class="px-4 sm:px-6 py-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 bg-charcoal/80">
+      <div class="flex items-center gap-3">
+        <span class="px-2.5 py-1 rounded-lg bg-ember text-cream font-mono text-[10px] font-bold">ADMIN</span>
+        <span class="text-sm font-medium">Jesse Clips CMS</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="downloadBakedHtml()" class="px-3.5 py-2 rounded-xl bg-ember hover:bg-emberbright text-cream text-xs font-medium transition">⬇ Download index.html</button>
+        <button onclick="exitAdmin()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium transition">Exit Admin</button>
+      </div>
+    </div>
+
+    <!-- Admin Tabs -->
+    <div class="px-4 sm:px-6 py-2.5 border-b border-white/10 flex gap-2 overflow-x-auto no-scrollbar bg-obsidian">
+      <button onclick="switchAdminTab('texts')" data-atab="texts" class="atab-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-cream text-obsidian whitespace-nowrap">1. Texts & Brand</button>
+      <button onclick="switchAdminTab('subsites')" data-atab="subsites" class="atab-btn px-3.5 py-1.5 rounded-full text-xs font-medium glass-card text-zincmute whitespace-nowrap">2. Sub-Websites</button>
+      <button onclick="switchAdminTab('pdfs')" data-atab="pdfs" class="atab-btn px-3.5 py-1.5 rounded-full text-xs font-medium glass-card text-zincmute whitespace-nowrap">3. PDFs & Files</button>
+      <button onclick="switchAdminTab('pay')" data-atab="pay" class="atab-btn px-3.5 py-1.5 rounded-full text-xs font-medium glass-card text-zincmute whitespace-nowrap">4. Payments & Prices</button>
+      <button onclick="switchAdminTab('works')" data-atab="works" class="atab-btn px-3.5 py-1.5 rounded-full text-xs font-medium glass-card text-zincmute whitespace-nowrap">5. Works</button>
+      <button onclick="switchAdminTab('security')" data-atab="security" class="atab-btn px-3.5 py-1.5 rounded-full text-xs font-medium glass-card text-zincmute whitespace-nowrap">6. Security & GitHub</button>
+    </div>
+
+    <!-- Admin Body -->
+    <div id="admin-tab-body" class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6 max-w-4xl w-full mx-auto space-y-5"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-box" class="fixed top-20 right-4 z-[80] translate-x-[150%] opacity-0 bg-cream text-obsidian font-medium text-xs px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 pointer-events-none">
+    <span class="text-ember font-bold">✓</span><span id="toast-msg">Done!</span>
+  </div>
+
+  <!-- =====================================================================
+       SITE CONFIGURATION & APPLICATION ENGINE
+       ===================================================================== -->
+  <script>
+    // Capture pristine HTML before JS mutates DOM (used for 1-click GitHub index.html export)
+    const PRISTINE_TEMPLATE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+    /*__JC_CONFIG_START__*/
+    let SITE_CONFIG = {
+      brand: {
+        name: "JESSE CLIPS",
+        handle: "@jesseclips._",
+        igUrl: "https://instagram.com/jesseclips._",
+        email: "jesseclips@example.com",
+        status: "OPEN FOR PROJECTS · @jesseclips._",
+        heroTop: "VIDEO EDITING, MOTION & CUSTOM WEB THAT",
+        heroItalic: " hits different.",
+        heroSub: "Short-form edits, kinetic motion graphics, and custom interactive websites built for creators, brands, and unforgettable moments.",
+        manifesto: "I turn raw clips into scroll-stopping visuals and build custom interactive websites people actually remember — from viral Instagram Reels to romantic proposal pages.",
+        stats: [
+          { num: "60+", label: "Projects" },
+          { num: "250K+", label: "Views" },
+          { num: "10+", label: "Sub-Sites" },
+          { num: "5.0★", label: "Rating" }
+        ]
+      },
+      works: [
+        { id: "w1", title: "VELOCITY NIGHT REEL", client: "Jesse Clips", category: "Reels / Shorts", duration: "00:34", url: "https://instagram.com/jesseclips._", desc: "High-energy beat-synced speed ramps, crisp kinetic captions, and custom sound design.", grad: "from-ember/60 via-obsidian to-charcoal" },
+        { id: "w2", title: "3D UI MOTION SHOWCASE", client: "Creator Promo", category: "Motion", duration: "00:45", url: "https://instagram.com/jesseclips._", desc: "Smooth 60fps 3D camera glides, glassmorphic callouts, and glowing ember transitions.", grad: "from-orange-900/70 via-obsidian to-charcoal" },
+        { id: "w3", title: "CINEMATIC FILM CUT", client: "Series Edit", category: "Cinematic", duration: "00:41", url: "https://instagram.com/jesseclips._", desc: "Atmospheric dark grading, dialogue isolation, and dramatic tension risers.", grad: "from-red-950/80 via-obsidian to-charcoal" },
+        { id: "w4", title: "INTERACTIVE PROPOSAL EXPERIENCE", client: "Custom Web", category: "Web", duration: "LIVE", url: "https://instagram.com/jesseclips._", desc: "Custom animated romantic website with interactive story cards and surprise reveal.", grad: "from-rose-900/60 via-obsidian to-charcoal" }
+      ],
+      subsites: [
+        { id: "s1", title: "Proposal Website", category: "Proposal & Romantic", badge: "VIEW ONLY", url: "#demo-proposal", desc: "A romantic interactive proposal website with floating animations, memory timeline, and a custom Yes/No surprise reveal.", grad: "from-rose-600/40 via-obsidian to-charcoal", featured: true, viewOnly: true, promptTitle: "Want a Proposal Website?", priceInr: 299, priceUsd: 5, returnPayEnabled: true },
+        { id: "s2", title: "Birthday Surprise Microsite", category: "Gift Sites", badge: "VIEW ONLY", url: "#demo-proposal", desc: "Interactive birthday countdown, Polaroid photo gallery, confetti burst, and personalized voice/music note.", grad: "from-amber-600/35 via-obsidian to-charcoal", featured: true, viewOnly: true, promptTitle: "Want a Birthday Surprise Website?", priceInr: 399, priceUsd: 6, returnPayEnabled: true },
+        { id: "s3", title: "Cinematic Movie & Review Hub", category: "Web Projects", badge: "WEB PROJECT", url: "https://instagram.com/jesseclips._", desc: "Dark obsidian movie review & watchlist experience with ratings, trailers, and sleek hover cards.", grad: "from-ember/40 via-obsidian to-charcoal", featured: false, viewOnly: false, promptTitle: "Want a Custom Website Like This?", priceInr: 799, priceUsd: 12, returnPayEnabled: false },
+        { id: "s4", title: "Interactive Love Letter & Story", category: "Proposal & Romantic", badge: "VIEW ONLY", url: "#demo-proposal", desc: "Animated wax-seal envelope that opens into a starry-night love letter with custom typography.", grad: "from-fuchsia-700/35 via-obsidian to-charcoal", featured: false, viewOnly: true, promptTitle: "Want a Love Letter Website?", priceInr: 299, priceUsd: 5, returnPayEnabled: true }
+      ],
+      pdfs: [
+        { id: "p1", title: "Creator Editing & Retention Checklist", category: "Guide", isFree: true, priceInr: 0, priceUsd: 0, desc: "My personal pre-export checklist for hooks, sound mixing dB levels, and 60fps Instagram Reels settings.", fileUrl: "", fileDataUrl: "", fileName: "JesseClips-Editing-Checklist.pdf" },
+        { id: "p2", title: "Pro Motion & Pacing Playbook", category: "Playbook", isFree: false, priceInr: 199, priceUsd: 3, desc: "Step-by-step guide to viral pacing, speed-ramp curves, and sound design layering. Replace with your own PDF in Admin.", fileUrl: "", fileDataUrl: "", fileName: "JesseClips-Motion-Playbook.pdf" }
+      ],
+      payments: {
+        upiId: "jesseclips@upi",
+        payeeName: "Jesse Clips",
+        defaultCurrency: "INR",
+        packages: [
+          { id: "pk1", title: "Reel / Short Edit", tagline: "Single high-retention vertical edit", priceInr: 499, priceUsd: 7, turnaround: "24–48 hrs", popular: false, features: ["Clean cuts & kinetic captions", "Custom SFX & music sync", "2 revision rounds"] },
+          { id: "pk2", title: "Custom Proposal / Gift Website", tagline: "Personal interactive sub-website", priceInr: 999, priceUsd: 15, turnaround: "2–3 days", popular: true, features: ["Custom animations & story flow", "Mobile & laptop responsive", "Hosted live link ready to share"] },
+          { id: "pk3", title: "Full Creator Bundle (4 Reels)", tagline: "Weekly content package", priceInr: 1799, priceUsd: 24, turnaround: "Priority", popular: false, features: ["4 Pro Motion Graphics Reels", "Hook & pacing optimization", "Priority support & fast delivery"] }
+        ]
+      },
+      security: {
+        secretSlug: "jc-vault-9x",
+        passwordHash: "__DEFAULT__"
+      }
+    };
+    /*__JC_CONFIG_END__*/
+
+    /* -------------------------------------------------------------------
+       1. PURE-JS SHA-256 (WORKS OFFLINE, ON FILE://, HTTP & HTTPS)
+       ------------------------------------------------------------------- */
+    function sha256(ascii) {
+      function rightRotate(v, a) { return (v >>> a) | (v << (32 - a)); }
+      const mathPow = Math.pow, maxWord = mathPow(2, 32);
+      let result = '', words = [], asciiBitLength = ascii.length * 8;
+      const hash = sha256.h = sha256.h || [], k = sha256.k = sha256.k || [];
+      let primeCounter = k.length, isComposite = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+      ascii += '\x80';
+      while (ascii.length % 64 - 56) ascii += '\x00';
+      for (let i = 0; i < ascii.length; i++) {
+        const j = ascii.charCodeAt(i);
+        words[i >> 2] |= j << ((3 - i) % 4) * 8;
+      }
+      words[words.length] = ((asciiBitLength / maxWord) | 0);
+      words[words.length] = (asciiBitLength);
+      let h = hash.slice(0, 8);
+      for (let j = 0; j < words.length;) {
+        const w = words.slice(j, j += 16), oldHash = h.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = h[0], e = h[4];
+          const temp1 = h[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & h[5]) ^ ((~e) & h[6])) + k[i] +
+            (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+          const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & h[1]) ^ (a & h[2]) ^ (h[1] & h[2]));
+          h = [(temp1 + temp2) | 0].concat(h);
+          h[4] = (h[4] + temp1) | 0;
+          h.pop();
+        }
+        for (let i = 0; i < 8; i++) h[i] = (h[i] + oldHash[i]) | 0;
+      }
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (h[i] >> (j * 8)) & 255;
+          result += ((b < 16) ? 0 : '') + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    function getActivePasswordHash() {
+      if (!SITE_CONFIG.security.passwordHash || SITE_CONFIG.security.passwordHash === '__DEFAULT__') {
+        return sha256(String.fromCharCode(106,101,115,115,101,50,48,50,54));
+      }
+      return SITE_CONFIG.security.passwordHash;
+    }
+
+    /* -------------------------------------------------------------------
+       2. 60FPS INTERACTIVE LIQUID EMBER WAVE & SPARKS CANVAS
+       ------------------------------------------------------------------- */
+    (function initEmberCanvas() {
+      const canvas = document.getElementById('ember-canvas');
+      const ctx = canvas.getContext('2d');
+      let w, h, t = 0, px = 0.5, py = 0.5, scrollVel = 0, lastScroll = 0;
+      const sparks = Array.from({ length: 26 }, () => ({
+        x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + 0.6,
+        vy: -(Math.random() * 0.0005 + 0.0002), vx: (Math.random() - 0.5) * 0.0003,
+        a: Math.random() * 0.6 + 0.2
+      }));
+
+      function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+      window.addEventListener('resize', resize);
+      window.addEventListener('mousemove', e => { px = e.clientX / (w || 1); py = e.clientY / (h || 1); });
+      window.addEventListener('touchmove', e => {
+        if (e.touches[0]) { px = e.touches[0].clientX / (w || 1); py = e.touches[0].clientY / (h || 1); }
+      }, { passive: true });
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        scrollVel = Math.min(25, Math.abs(y - lastScroll));
+        lastScroll = y;
+      }, { passive: true });
+      resize();
+
+      function draw() {
+        t += 0.008 + scrollVel * 0.0006;
+        scrollVel *= 0.92;
+        ctx.clearRect(0, 0, w, h);
+
+        // Glowing Molten Blobs
+        [
+          { x: w * (0.25 + Math.sin(t * 0.6) * 0.1 + (px - 0.5) * 0.09), y: h * (0.28 + Math.cos(t * 0.5) * 0.1), r: Math.max(w, h) * 0.36, c: 'rgba(232,74,39,0.14)' },
+          { x: w * (0.78 + Math.cos(t * 0.5) * 0.1), y: h * (0.68 + Math.sin(t * 0.7) * 0.1 + (py - 0.5) * 0.09), r: Math.max(w, h) * 0.4, c: 'rgba(158,40,16,0.15)' }
+        ].forEach(b => {
+          const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+          g.addColorStop(0, b.c); g.addColorStop(1, 'transparent');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+        });
+
+        // Silk-Like Flowing Ember Waves
+        [
+          { amp: 42, freq: 0.0022, speed: 1.0, yOff: h * 0.34, color: 'rgba(232,74,39,0.12)' },
+          { amp: 58, freq: 0.0017, speed: -0.75, yOff: h * 0.58, color: 'rgba(255,94,43,0.08)' },
+          { amp: 34, freq: 0.0028, speed: 1.25, yOff: h * 0.78, color: 'rgba(158,40,16,0.12)' }
+        ].forEach((wv, idx) => {
+          ctx.beginPath(); ctx.moveTo(0, h);
+          for (let x = 0; x <= w; x += 28) {
+            const y = wv.yOff + Math.sin(x * wv.freq + t * wv.speed + idx) * wv.amp + Math.cos(x * wv.freq * 0.5 - t * 0.6) * (wv.amp * 0.45) + (py - 0.5) * 26;
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(w, h); ctx.closePath(); ctx.fillStyle = wv.color; ctx.fill();
+        });
+
+        // Floating Ember Sparks
+        sparks.forEach(s => {
+          s.y += s.vy; s.x += s.vx + Math.sin(t + s.y * 8) * 0.00015;
+          if (s.y < -0.02) { s.y = 1.02; s.x = Math.random(); }
+          ctx.beginPath();
+          ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 110, 60, ${s.a})`;
+          ctx.fill();
+        });
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // Spotlight Cursor Tracking on Cards
+    document.addEventListener('mousemove', e => {
+      const card = e.target.closest('.spotlight-card');
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+
+    /* -------------------------------------------------------------------
+       3. ROUTING, PAGE CURTAIN & SECRET ADMIN ROUTE DETECTION
+       ------------------------------------------------------------------- */
+    const PUBLIC_PAGES = ['home', 'works', 'subsites', 'pdfs', 'pay', 'more'];
+    let activeCurrency = 'INR';
+    let workFilter = 'All', subsiteFilter = 'All', pdfFilter = 'all';
+
+    function checkSecretRoute() {
+      const slug = SITE_CONFIG.security.secretSlug || 'jc-vault-9x';
+      const hash = window.location.hash;
+      const params = new URLSearchParams(window.location.search);
+      if (hash === '#/' + slug || hash === '#' + slug || params.get('access') === slug) {
+        openAdminLock();
+        return true;
+      }
+      return false;
+    }
+
+    function navigateTo(page, instant = false) {
+      if (!PUBLIC_PAGES.includes(page)) page = 'home';
+      const doSwitch = () => {
+        document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+        document.getElementById('page-' + page)?.classList.add('active');
+        document.querySelectorAll('.nav-pill').forEach(b => {
+          const on = b.dataset.nav === page;
+          b.className = 'nav-pill px-4 py-1.5 rounded-full text-xs font-medium tracking-wide transition ' + (on ? 'bg-cream text-obsidian' : 'text-zincmute hover:text-cream');
+        });
+        document.querySelectorAll('.mnav-btn').forEach(b => {
+          const on = b.dataset.mnav === page;
+          b.className = 'mnav-btn flex flex-col items-center py-1.5 rounded-xl text-[10px] font-medium transition ' + (on ? 'bg-ember text-cream' : 'text-zincmute hover:text-cream');
+        });
+        if (window.location.hash !== '#' + page) history.replaceState(null, '', '#' + page);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      if (instant) { doSwitch(); return; }
+      const curtain = document.getElementById('page-curtain');
+      curtain.classList.add('show');
+      setTimeout(() => { doSwitch(); curtain.classList.remove('show'); }, 220);
+    }
+
+    window.addEventListener('hashchange', () => {
+      if (!checkSecretRoute()) {
+        const h = window.location.hash.replace('#', '');
+        if (PUBLIC_PAGES.includes(h)) navigateTo(h, true);
+      }
+    });
+
+    function toggleDrawer(open) {
+      const d = document.getElementById('mobile-drawer');
+      d.classList.toggle('hidden', !open); d.classList.toggle('flex', open);
+    }
+    function drawerGo(p) { toggleDrawer(false); navigateTo(p); }
+
+    /* -------------------------------------------------------------------
+       4. RENDER ALL PUBLIC SECTIONS FROM SITE_CONFIG
+       ------------------------------------------------------------------- */
+    const CREATE_PILLS = [
+      { n: '01', label: 'Reels & Shorts', desc: 'Vertical edits engineered for retention—punchy 2-second hooks, kinetic captions, and rhythmic SFX.' },
+      { n: '02', label: 'Motion Graphics', desc: 'Smooth 60fps UI animations, 3D camera moves, and glowing transitions that elevate any visual.' },
+      { n: '03', label: 'Custom Websites', desc: 'Personal interactive sub-websites like romantic proposal pages, birthday surprises, and creator hubs.' },
+      { n: '04', label: 'Cinematic Edits', desc: 'Dark obsidian color grading, velocity speed-ramps, and beat-synced cuts for film & series edits.' },
+      { n: '05', label: 'Creator Packs', desc: 'Downloadable PDF guides, checklists, and editing assets straight from the Jesse Clips edit bay.' }
+    ];
+    let activeCreateIdx = 0, createTimer;
+
+    function renderCreatePills() {
+      const box = document.getElementById('create-pills');
+      if (!box) return;
+      box.innerHTML = CREATE_PILLS.map((it, i) => {
+        const on = i === activeCreateIdx;
+        return `<button onclick="selectCreatePill(${i})" class="relative overflow-hidden px-3.5 py-2 rounded-full text-xs transition flex items-center gap-1.5 ${on ? 'bg-cream text-obsidian font-medium' : 'glass-card text-cream/75 hover:text-cream'}">
+          <span class="font-mono text-[10px] ${on ? 'text-ember' : 'text-zincmute'}">${it.n}</span><span>${it.label}</span>
+          ${on ? '<span class="pill-progress-bar absolute bottom-0 left-0 h-0.5 bg-ember"></span>' : ''}
+        </button>`;
+      }).join('');
+      document.getElementById('create-desc').textContent = CREATE_PILLS[activeCreateIdx].desc;
+    }
+    function selectCreatePill(i) {
+      activeCreateIdx = i; renderCreatePills();
+      clearInterval(createTimer);
+      createTimer = setInterval(() => { activeCreateIdx = (activeCreateIdx + 1) % CREATE_PILLS.length; renderCreatePills(); }, 4500);
+    }
+
+    function renderAll() {
+      const b = SITE_CONFIG.brand;
+      document.getElementById('hdr-brand').textContent = b.name;
+      document.getElementById('hdr-handle').textContent = b.handle;
+      document.getElementById('hero-status').textContent = b.status;
+      document.getElementById('hero-top').textContent = b.heroTop;
+      document.getElementById('hero-italic').textContent = b.heroItalic;
+      document.getElementById('hero-sub').textContent = b.heroSub;
+      document.getElementById('hero-chrome').textContent = b.name;
+      document.getElementById('ftr-wordmark').textContent = b.name;
+      document.getElementById('ftr-ig').textContent = b.handle.toUpperCase();
+      document.getElementById('ftr-ig').href = b.igUrl;
+      document.getElementById('ftr-handle-sm').textContent = b.handle;
+      document.getElementById('drawer-ig').textContent = b.handle + ' ↗';
+      document.getElementById('drawer-ig').href = b.igUrl;
+      document.getElementById('more-brand').textContent = b.name;
+      document.getElementById('more-handle').textContent = b.handle;
+      document.getElementById('more-ig-link').href = b.igUrl;
+      document.getElementById('more-ig-link').querySelector('span').textContent = 'Instagram · ' + b.handle;
+      document.getElementById('more-email-link').href = 'mailto:' + b.email;
+      document.getElementById('more-email-txt').textContent = b.email;
+
+      // Manifesto scroll words
+      const mf = document.getElementById('manifesto-text');
+      mf.innerHTML = b.manifesto.trim().split(/\s+/).map(w => `<span class="manifesto-word">${w} </span>`).join('');
+      updateManifestoLight();
+
+      // Stats
+      document.getElementById('home-stats').innerHTML = b.stats.map(s => `
+        <div><div class="text-3xl sm:text-4xl font-light text-cream">${s.num}</div><div class="font-mono text-[10px] text-zincmute uppercase tracking-widest mt-1">${s.label}</div></div>
+      `).join('');
+
+      renderWorks();
+      renderSubsites();
+      renderPdfs();
+      renderPricing();
+    }
+
+    function updateManifestoLight() {
+      const mf = document.getElementById('manifesto-text');
+      if (!mf) return;
+      const spans = mf.querySelectorAll('.manifesto-word');
+      const r = mf.getBoundingClientRect(), vh = window.innerHeight;
+      const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (vh * 0.55 + r.height)));
+      const lit = Math.floor(p * spans.length);
+      spans.forEach((s, i) => s.classList.toggle('lit', i <= lit));
+    }
+    window.addEventListener('scroll', updateManifestoLight, { passive: true });
+
+    // Works Rendering
+    function workRowHtml(w, i) {
+      const num = String(i + 1).padStart(2, '0') + '.';
+      return `
+        <div onclick="openWorkModal('${w.id}')" class="group py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.02] px-2 rounded-2xl transition">
+          <div class="flex items-start gap-4 sm:gap-7">
+            <span class="font-mono text-xs text-zincmute pt-1">${num}</span>
+            <div class="space-y-1.5">
+              <h3 class="text-xl sm:text-2xl font-normal group-hover:text-emberbright transition">${w.title}</h3>
+              <div class="text-xs text-zincmute">${w.client}</div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <span class="px-3 py-0.5 rounded-full border border-white/15 text-[11px] text-cream/80">${w.category}</span>
+                <span class="px-3 py-0.5 rounded-full border border-white/15 font-mono text-[11px] text-zincmute">${w.duration}</span>
+              </div>
+            </div>
+          </div>
+          <div class="spotlight-card w-full sm:w-52 h-28 rounded-2xl bg-gradient-to-br ${w.grad || 'from-ember/50 via-obsidian to-charcoal'} border border-white/10 p-3 flex flex-col justify-between flex-shrink-0">
+            <div class="flex justify-between font-mono text-[9px] text-cream/70"><span>${w.category}</span><span class="w-6 h-6 rounded-full bg-cream text-obsidian flex items-center justify-center group-hover:bg-ember group-hover:text-cream transition">▶</span></div>
+            <div class="font-serif italic text-lg text-cream/90 truncate">${w.title}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderWorks() {
+      const all = SITE_CONFIG.works;
+      const filtered = workFilter === 'All' ? all : all.filter(w => w.category === workFilter);
+      document.getElementById('works-list').innerHTML = filtered.length ? filtered.map((w, i) => workRowHtml(w, i)).join('') : '<p class="py-8 text-center text-sm text-zincmute">No works in this category yet.</p>';
+      document.getElementById('home-works-preview').innerHTML = all.slice(0, 3).map((w, i) => workRowHtml(w, i)).join('');
+    }
+    function filterWorks(cat) {
+      workFilter = cat;
+      document.querySelectorAll('.wf-btn').forEach(b => {
+        const on = b.dataset.wf === cat;
+        b.className = 'wf-btn px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition ' + (on ? 'bg-cream text-obsidian' : 'glass-card text-zincmute hover:text-cream');
+      });
+      renderWorks();
+    }
+    function openWorkModal(id) {
+      const w = SITE_CONFIG.works.find(x => x.id === id);
+      if (!w) return;
+      openModal(w.title, `
+        <div class="rounded-2xl h-44 bg-gradient-to-br ${w.grad} border border-white/10 p-4 flex flex-col justify-between">
+          <div class="flex justify-between font-mono text-[10px]"><span class="px-2 py-0.5 rounded bg-black/60">${w.category}</span><span class="px-2 py-0.5 rounded bg-black/60 text-emberbright">${w.duration}</span></div>
+          <div class="text-center font-serif italic text-3xl text-cream">${w.title}</div>
+          <div class="text-center font-mono text-[10px] text-zincmute">${w.client}</div>
+        </div>
+        <p class="text-sm text-cream/85 leading-relaxed">${w.desc}</p>
+        <div class="flex gap-3">
+          ${w.url ? `<a href="${w.url}" target="_blank" class="flex-1 py-3 rounded-xl bg-cream text-obsidian text-center font-medium text-sm">Watch / Open Link ↗</a>` : ''}
+          <button onclick="closeModal(); navigateTo('pay');" class="flex-1 py-3 rounded-xl bg-ember text-cream font-medium text-sm">Order Similar →</button>
+        </div>
+      `);
+    }
+
+    // Sub-Websites Rendering (Personal Custom Websites Gallery)
+    function subsiteCardHtml(s, idx) {
+      const num = String(idx + 1).padStart(2, '0');
+      const sym = activeCurrency === 'INR' ? '₹' : '$';
+      const price = activeCurrency === 'INR' ? (s.priceInr || 299) : (s.priceUsd || 5);
+      const promptHeading = s.promptTitle || ('Want a ' + s.title + '?');
+      return `
+        <div class="glass-card spotlight-card rounded-3xl overflow-hidden flex flex-col justify-between">
+          <div>
+            <!-- 3D Browser Window Mockup Header -->
+            <div class="bg-gradient-to-br ${s.grad || 'from-ember/40 via-obsidian to-charcoal'} p-4 border-b border-white/10">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-white/30"></span><span class="w-2.5 h-2.5 rounded-full bg-white/20"></span><span class="w-2.5 h-2.5 rounded-full bg-white/15"></span></div>
+                <div class="flex items-center gap-1.5">
+                  ${s.viewOnly ? '<span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 font-mono text-[10px] text-rose-200">VIEW ONLY</span>' : ''}
+                  <span class="px-2.5 py-0.5 rounded-full bg-obsidian/70 border border-white/15 font-mono text-[10px] text-emberbright">${sym}${price}</span>
+                </div>
+              </div>
+              <div class="py-4 text-center">
+                <div class="font-mono text-[10px] text-cream/60 mb-1">SUB-SITE ${num}</div>
+                <div class="font-serif italic text-2xl sm:text-3xl text-cream">${s.title}</div>
+              </div>
+            </div>
+            <div class="p-5 space-y-2">
+              <div class="font-mono text-[10px] text-emberbright uppercase tracking-wider">${promptHeading}</div>
+              <h3 class="text-lg font-medium text-cream">${s.title}</h3>
+              <p class="text-xs sm:text-sm text-zincmute leading-relaxed">${s.desc}</p>
+            </div>
+          </div>
+          <div class="px-5 pb-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <button onclick="visitSubsite('${s.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-cream text-center text-xs font-medium transition active:scale-95">
+              View ${s.title} ↗
+            </button>
+            <button onclick="openCheckoutModal('${esc(s.title)}', ${price})" class="flex-1 py-2.5 px-3 rounded-xl bg-ember hover:bg-emberbright text-cream text-center text-xs font-medium transition active:scale-95">
+              Yes, I Want One →
+            </button>
+          </div>
+        </div>`;
+    }
+
+    // Visit & Return -> "Want a Proposal Website?" -> Yes -> Pay Flow
+    let returningSiteId = null;
+
+    function visitSubsite(id) {
+      const s = SITE_CONFIG.subsites.find(x => x.id === id);
+      if (!s) return;
+      if (!s.url || s.url === '#demo-proposal') {
+        returningSiteId = s.id;
+        const dm = document.getElementById('proposal-demo-modal');
+        dm.classList.remove('hidden'); dm.classList.add('flex');
+      } else {
+        if (s.returnPayEnabled !== false) {
+          returningSiteId = s.id;
+          try { sessionStorage.setItem('jc_returning_site', s.id); } catch (e) {}
+        }
+        window.open(s.url, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    function closeProposalDemo() {
+      const dm = document.getElementById('proposal-demo-modal');
+      dm.classList.add('hidden'); dm.classList.remove('flex');
+      triggerReturnPromptIfPending();
+    }
+
+    function triggerReturnPromptIfPending() {
+      let id = returningSiteId;
+      if (!id) {
+        try { id = sessionStorage.getItem('jc_returning_site'); } catch (e) {}
+      }
+      if (!id) return;
+      returningSiteId = null;
+      try { sessionStorage.removeItem('jc_returning_site'); } catch (e) {}
+      const s = SITE_CONFIG.subsites.find(x => x.id === id);
+      if (s && s.returnPayEnabled !== false) {
+        setTimeout(() => showReturnPrompt(s), 180);
+      }
+    }
+
+    window.addEventListener('focus', triggerReturnPromptIfPending);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') triggerReturnPromptIfPending();
+    });
+
+    function showReturnPrompt(s) {
+      const sym = activeCurrency === 'INR' ? '₹' : '$';
+      const price = activeCurrency === 'INR' ? (s.priceInr || 299) : (s.priceUsd || 5);
+      const title = s.promptTitle || 'Want a Proposal Website?';
+      openModal(title, `
+        <div class="text-center space-y-4 py-2">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-ember/20 border border-ember/40 font-mono text-xs text-emberbright">
+            <span>CUSTOMIZED FOR YOU · ${sym}${price}</span>
+          </div>
+          <h4 class="text-2xl sm:text-3xl font-serif italic text-cream">${title}</h4>
+          <p class="text-sm text-cream/80 leading-relaxed">
+            You just checked out the preview! Want your own personalized version with your names, photos, music & custom message?
+          </p>
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button onclick="openCheckoutModal('${esc(s.title)}', ${price})" class="flex-1 py-3.5 rounded-xl bg-ember hover:bg-emberbright text-cream font-medium text-sm shadow-[0_0_24px_rgba(232,74,39,0.4)] transition active:scale-95">
+              Yes, Take Me to Pay →
+            </button>
+            <button onclick="closeModal()" class="py-3.5 px-5 rounded-xl bg-white/10 hover:bg-white/15 text-zincmute hover:text-cream text-sm transition">
+              No, Just Viewing
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    function renderSubsites() {
+      const all = SITE_CONFIG.subsites;
+      const filtered = subsiteFilter === 'All' ? all : all.filter(s => s.category === subsiteFilter);
+      document.getElementById('subsites-grid').innerHTML = filtered.length ? filtered.map((s, i) => subsiteCardHtml(s, i)).join('') : '<p class="text-sm text-zincmute">No sub-websites found.</p>';
+      const feat = all.filter(s => s.featured);
+      document.getElementById('home-subsites-preview').innerHTML = (feat.length ? feat : all).slice(0, 2).map((s, i) => subsiteCardHtml(s, i)).join('');
+    }
+    function filterSubsites(cat) {
+      subsiteFilter = cat;
+      document.querySelectorAll('.sf-btn').forEach(b => {
+        const on = b.dataset.sf === cat;
+        b.className = 'sf-btn px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition ' + (on ? 'bg-cream text-obsidian' : 'glass-card text-zincmute hover:text-cream');
+      });
+      renderSubsites();
+    }
+
+    // PDF Vault Rendering
+    function renderPdfs() {
+      const all = SITE_CONFIG.pdfs;
+      const freeC = all.filter(p => p.isFree).length, paidC = all.length - freeC;
+      document.getElementById('pdf-stats').innerHTML = `
+        <div><div class="text-2xl font-light">${all.length}</div><div class="font-mono text-[10px] text-zincmute uppercase">TOTAL</div></div>
+        <div><div class="text-2xl font-light">${freeC}</div><div class="font-mono text-[10px] text-zincmute uppercase">FREE</div></div>
+        <div><div class="text-2xl font-light">${paidC}</div><div class="font-mono text-[10px] text-zincmute uppercase">PAID</div></div>`;
+
+      const q = (document.getElementById('pdf-search')?.value || '').toLowerCase();
+      const filtered = all.filter(p =>
+        (pdfFilter === 'all' || (pdfFilter === 'free' && p.isFree) || (pdfFilter === 'paid' && !p.isFree)) &&
+        (p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q))
+      );
+
+      document.getElementById('pdfs-grid').innerHTML = filtered.length ? filtered.map(p => {
+        const priceLabel = p.isFree ? 'FREE' : (activeCurrency === 'INR' ? '₹' + p.priceInr : '$' + p.priceUsd);
+        return `
+          <div class="glass-card spotlight-card rounded-3xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between font-mono text-[11px] mb-4">
+                <span class="px-3 py-1 rounded-full ${p.isFree ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-ember/20 text-emberbright border border-ember/40'}">${priceLabel}</span>
+                <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-zincmute">.PDF</span>
+              </div>
+              <div class="h-20 rounded-2xl bg-gradient-to-br from-ember/20 via-obsidian to-charcoal border border-white/10 flex items-center justify-center font-serif italic text-xl px-4 text-center mb-4">${p.title}</div>
+              <div class="font-mono text-[10px] text-zincmute uppercase">${p.category}</div>
+              <h3 class="text-lg font-medium mt-0.5">${p.title}</h3>
+              <p class="text-xs sm:text-sm text-zincmute mt-1.5 leading-relaxed">${p.desc}</p>
+            </div>
+            <button onclick="openPdfAction('${p.id}')" class="mt-5 w-full py-3 rounded-xl bg-ember hover:bg-emberbright text-cream font-medium text-sm transition active:scale-95">
+              ${p.isFree ? 'Preview & Download PDF' : 'Unlock PDF · ' + priceLabel}
+            </button>
+          </div>`;
+      }).join('') : '<p class="text-sm text-zincmute">No PDFs match your search.</p>';
+    }
+    function filterPdfs(f) {
+      pdfFilter = f;
+      document.querySelectorAll('.pf-btn').forEach(b => {
+        const on = b.dataset.pf === f;
+        b.className = 'pf-btn px-4 py-1.5 rounded-full text-xs ' + (on ? 'bg-white/15 text-cream font-medium' : 'text-zincmute hover:text-cream');
+      });
+      renderPdfs();
+    }
+    function openPdfAction(id) {
+      const p = SITE_CONFIG.pdfs.find(x => x.id === id);
+      if (!p) return;
+      if (!p.isFree) {
+        const amt = activeCurrency === 'INR' ? p.priceInr : p.priceUsd;
+        openCheckoutModal(p.title, amt);
+        return;
+      }
+      const src = p.fileDataUrl || p.fileUrl;
+      if (src) {
+        openModal(p.title + ' (.PDF)', `
+          <iframe src="${src}" class="w-full h-80 rounded-2xl border border-white/10 bg-white"></iframe>
+          <a href="${src}" download="${p.fileName || 'document.pdf'}" class="block w-full py-3 rounded-xl bg-ember text-cream text-center font-medium text-sm">Download .PDF ↓</a>
+        `);
+      } else {
+        openModal(p.title, `
+          <div class="p-4 rounded-2xl bg-obsidian border border-white/10 text-sm text-cream/85 leading-relaxed">${p.desc}</div>
+          <p class="text-xs font-mono text-zincmute">No PDF file attached yet. Upload a .PDF file or add a link in the Admin Panel.</p>
+        `);
+      }
+    }
+
+    // Payments & Pricing Rendering
+    function setCurrency(c) {
+      activeCurrency = c;
+      document.getElementById('btn-inr').className = c === 'INR' ? 'px-4 py-1.5 rounded-full text-xs font-medium bg-cream text-obsidian transition' : 'px-4 py-1.5 rounded-full text-xs font-medium text-zincmute transition';
+      document.getElementById('btn-usd').className = c === 'USD' ? 'px-4 py-1.5 rounded-full text-xs font-medium bg-cream text-obsidian transition' : 'px-4 py-1.5 rounded-full text-xs font-medium text-zincmute transition';
+      document.getElementById('custom-sym').textContent = c === 'INR' ? '₹' : '$';
+      renderPricing();
+      renderSubsites();
+      renderPdfs();
+    }
+
+    function renderPricing() {
+      const sym = activeCurrency === 'INR' ? '₹' : '$';
+      document.getElementById('pricing-grid').innerHTML = SITE_CONFIG.payments.packages.map(pk => {
+        const amt = activeCurrency === 'INR' ? pk.priceInr : pk.priceUsd;
+        return `
+          <div class="glass-card spotlight-card rounded-3xl p-6 flex flex-col justify-between relative ${pk.popular ? 'border-ember/70 shadow-[0_0_28px_rgba(232,74,39,0.18)]' : ''}">
+            ${pk.popular ? '<span class="absolute -top-3 right-5 px-3 py-0.5 rounded-full bg-ember text-cream font-mono text-[10px] uppercase">POPULAR</span>' : ''}
+            <div>
+              <div class="font-mono text-[10px] text-zincmute uppercase">${pk.turnaround}</div>
+              <h3 class="text-xl font-medium mt-1">${pk.title}</h3>
+              <p class="text-xs text-zincmute mt-0.5">${pk.tagline}</p>
+              <div class="text-4xl font-light mt-4 ${pk.popular ? 'text-emberbright' : 'text-cream'}">${sym}${amt}</div>
+              <ul class="mt-4 space-y-1.5 text-xs text-cream/80">
+                ${(pk.features || []).map(f => `<li>• ${f}</li>`).join('')}
+              </ul>
+            </div>
+            <button onclick="openCheckoutModal('${pk.title.replace(/'/g, "\\'")}', ${amt})" class="mt-6 w-full py-3 rounded-xl ${pk.popular ? 'bg-ember hover:bg-emberbright text-cream' : 'bg-cream hover:bg-white text-obsidian'} font-medium text-sm transition active:scale-95">
+              Pay / Book Now →
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    function openCustomCheckout() {
+      const amt = Number(document.getElementById('custom-amt-input').value);
+      if (!amt || amt <= 0) { showToast('Enter a valid amount'); return; }
+      openCheckoutModal('Custom Project Payment', amt);
+    }
+
+    /* -------------------------------------------------------------------
+       5. CHECKOUT MODAL + REAL SCANNABLE QR CODE & DIGITAL ORDER PASS
+       ------------------------------------------------------------------- */
+    function openCheckoutModal(itemTitle, amount) {
+      const sym = activeCurrency === 'INR' ? '₹' : '$';
+      const upiId = SITE_CONFIG.payments.upiId;
+      const payee = SITE_CONFIG.payments.payeeName;
+      const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payee)}&am=${encodeURIComponent(amount)}&cu=INR&tn=${encodeURIComponent(itemTitle)}`;
+      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(upiUri)}`;
+      const orderId = '#JC-' + Math.floor(1000 + Math.random() * 9000);
+
+      openModal('Checkout · ' + itemTitle, `
+        <div class="flex items-center justify-between p-4 rounded-2xl bg-obsidian border border-white/10">
+          <div><div class="font-mono text-[10px] text-zincmute">ORDER ${orderId}</div><div class="font-medium">${itemTitle}</div></div>
+          <div class="text-2xl font-light text-emberbright">${sym}${amount}</div>
+        </div>
+        ${activeCurrency === 'INR' ? `
+          <div class="flex flex-col sm:flex-row items-center gap-5 p-4 rounded-2xl bg-obsidian/80 border border-white/10">
+            <div class="bg-white p-2.5 rounded-2xl flex-shrink-0">
+              <img src="${qrApiUrl}" alt="UPI QR" class="w-40 h-40 rounded-lg" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+              <div style="display:none" class="w-40 h-40 bg-obsidian text-cream rounded-lg items-center justify-center text-center p-2 font-mono text-xs">Scan UPI ID:<br/>${upiId}</div>
+              <div class="text-center font-mono text-[11px] font-bold text-obsidian mt-1">PAY ₹${amount}</div>
+            </div>
+            <div class="flex-1 space-y-3 text-center sm:text-left w-full">
+              <div class="font-mono text-[10px] text-zincmute uppercase">UPI ID</div>
+              <div class="flex items-center justify-center sm:justify-start gap-2">
+                <code class="px-3 py-1.5 rounded-lg bg-charcoal border border-white/10 font-mono text-sm">${upiId}</code>
+                <button onclick="copyText('${upiId}', 'UPI ID copied!')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-ember text-xs">Copy</button>
+              </div>
+              <a href="${upiUri}" class="block w-full py-3 rounded-xl bg-ember hover:bg-emberbright text-cream text-center font-medium text-sm">Pay via UPI App ↗</a>
+            </div>
+          </div>
+        ` : `
+          <div class="p-4 rounded-2xl bg-obsidian border border-white/10 text-sm text-cream/85">
+            For international USD payments (${sym}${amount}), click below to send your Order Pass (${orderId}) on Instagram DM for an instant PayPal/Stripe link.
+          </div>
+        `}
+        <div class="flex gap-2">
+          <button onclick="copyText('Order ${orderId} | ${itemTitle} | ${sym}${amount} | Sent to ${SITE_CONFIG.brand.handle}', 'Order Pass copied!')" class="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium">Copy Order Pass</button>
+          <a href="${SITE_CONFIG.brand.igUrl}" target="_blank" class="flex-1 py-3 rounded-xl bg-cream text-obsidian text-center text-xs font-medium">Send Proof on IG DM ↗</a>
+        </div>
+      `);
+    }
+
+    /* -------------------------------------------------------------------
+       6. HIDDEN ADMIN PANEL (PASSWORD GATE + 6-TAB CMS + 1-CLICK GITHUB EXPORT)
+       ------------------------------------------------------------------- */
+    let failedAttempts = 0, lockUntil = 0, activeAdminTab = 'texts';
+
+    function openAdminLock() {
+      document.getElementById('admin-lock-modal').classList.remove('hidden');
+      document.getElementById('admin-lock-modal').classList.add('flex');
+      document.getElementById('admin-pw-input').value = '';
+      document.getElementById('admin-pw-error').classList.add('hidden');
+      setTimeout(() => document.getElementById('admin-pw-input').focus(), 100);
+    }
+
+    function verifyAdminPassword() {
+      const err = document.getElementById('admin-pw-error');
+      if (Date.now() < lockUntil) {
+        err.textContent = 'Too many attempts. Wait ' + Math.ceil((lockUntil - Date.now()) / 1000) + 's.';
+        err.classList.remove('hidden');
+        return;
+      }
+      const val = document.getElementById('admin-pw-input').value;
+      if (sha256(val) === getActivePasswordHash()) {
+        failedAttempts = 0;
+        document.getElementById('admin-lock-modal').classList.add('hidden');
+        document.getElementById('admin-lock-modal').classList.remove('flex');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        document.getElementById('admin-dashboard').classList.add('flex');
+        switchAdminTab('texts');
+        showToast('Admin Unlocked');
+      } else {
+        failedAttempts++;
+        const box = document.getElementById('admin-lock-box');
+        box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+        if (failedAttempts >= 5) { lockUntil = Date.now() + 30000; err.textContent = 'Locked for 30 seconds.'; }
+        else { err.textContent = `Incorrect password (${failedAttempts}/5)`; }
+        err.classList.remove('hidden');
+      }
+    }
+
+    function exitAdmin() {
+      document.getElementById('admin-lock-modal').classList.add('hidden');
+      document.getElementById('admin-lock-modal').classList.remove('flex');
+      document.getElementById('admin-dashboard').classList.add('hidden');
+      document.getElementById('admin-dashboard').classList.remove('flex');
+      history.replaceState(null, '', window.location.pathname + '#home');
+      navigateTo('home', true);
+    }
+
+    function saveLocalPreview() {
+      try { localStorage.setItem('jc_site_config_v1', JSON.stringify(SITE_CONFIG)); } catch (e) {}
+      renderAll();
+    }
+
+    function switchAdminTab(tab) {
+      activeAdminTab = tab;
+      document.querySelectorAll('.atab-btn').forEach(b => {
+        const on = b.dataset.atab === tab;
+        b.className = 'atab-btn px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap ' + (on ? 'bg-cream text-obsidian' : 'glass-card text-zincmute');
+      });
+      const body = document.getElementById('admin-tab-body');
+
+      if (tab === 'texts') {
+        const b = SITE_CONFIG.brand;
+        body.innerHTML = `
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <h3 class="text-base font-medium text-emberbright">Brand & Hero Texts</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <label class="space-y-1"><span class="text-zincmute">Brand Name</span><input id="a-name" value="${esc(b.name)}" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-cream"/></label>
+              <label class="space-y-1"><span class="text-zincmute">Instagram Handle</span><input id="a-handle" value="${esc(b.handle)}" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-cream"/></label>
+              <label class="space-y-1"><span class="text-zincmute">Instagram URL</span><input id="a-igurl" value="${esc(b.igUrl)}" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-cream"/></label>
+              <label class="space-y-1"><span class="text-zincmute">Contact Email</span><input id="a-email" value="${esc(b.email)}" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-cream"/></label>
+              <label class="space-y-1 sm:col-span-2"><span class="text-zincmute">Status Pill</span><input id="a-status" value="${esc(b.status)}" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-cream"/></label>
+              <label class="space-y-1"><span class="text-zincmute">Hero Top Line</span><input id="a-htop" value="${esc(b.heroTop)}" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-cream"/></label>
+              <label class="space-y-1"><span class="text-zincmute">Hero Italic Accent</span><input id="a-hital" value="${esc(b.heroItalic)}" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-cream"/></label>
+              <label class="space-y-1 sm:col-span-2"><span class="text-zincmute">Hero Subtitle</span><textarea id="a-hsub" rows="2" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-cream">${esc(b.heroSub)}</textarea></label>
+              <label class="space-y-1 sm:col-span-2"><span class="text-zincmute">Manifesto Paragraph</span><textarea id="a-mf" rows="3" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-cream">${esc(b.manifesto)}</textarea></label>
+            </div>
+            <button onclick="saveAdminTexts()" class="px-5 py-2.5 rounded-xl bg-ember text-cream text-xs font-medium">Save Text Changes</button>
+          </div>`;
+      } else if (tab === 'subsites') {
+        body.innerHTML = `
+          <div class="flex justify-between items-center"><h3 class="text-base font-medium text-emberbright">Manage Sub-Websites</h3><button onclick="addSubsite()" class="px-3.5 py-2 rounded-xl bg-ember text-cream text-xs font-medium">+ Add Sub-Website</button></div>
+          <div class="space-y-3">${SITE_CONFIG.subsites.map((s, i) => `
+            <div class="glass-card rounded-2xl p-4 space-y-2.5 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input value="${esc(s.title)}" onchange="SITE_CONFIG.subsites[${i}].title=this.value; saveLocalPreview()" placeholder="Website Title" class="bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream"/>
+                <select onchange="SITE_CONFIG.subsites[${i}].category=this.value; saveLocalPreview()" class="bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream">
+                  ${['Proposal & Romantic', 'Gift Sites', 'Web Projects'].map(c => `<option ${s.category===c?'selected':''}>${c}</option>`).join('')}
+                </select>
+                <input value="${esc(s.badge || '')}" onchange="SITE_CONFIG.subsites[${i}].badge=this.value; saveLocalPreview()" placeholder="Badge (e.g. VIEW ONLY)" class="bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream font-mono"/>
+              </div>
+              <input value="${esc(s.url)}" onchange="SITE_CONFIG.subsites[${i}].url=this.value; saveLocalPreview()" placeholder="Live Website URL (https://... or #demo-proposal)" class="w-full bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream font-mono"/>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input value="${esc(s.promptTitle || 'Want a Proposal Website?')}" onchange="SITE_CONFIG.subsites[${i}].promptTitle=this.value; saveLocalPreview()" placeholder="Return Prompt Heading" class="bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream"/>
+                <input type="number" value="${s.priceInr || 299}" onchange="SITE_CONFIG.subsites[${i}].priceInr=Number(this.value); saveLocalPreview()" placeholder="Price INR (₹)" class="bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream font-mono"/>
+                <input type="number" value="${s.priceUsd || 5}" onchange="SITE_CONFIG.subsites[${i}].priceUsd=Number(this.value); saveLocalPreview()" placeholder="Price USD ($)" class="bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream font-mono"/>
+              </div>
+              <textarea rows="2" onchange="SITE_CONFIG.subsites[${i}].desc=this.value; saveLocalPreview()" class="w-full bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream">${esc(s.desc)}</textarea>
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <div class="flex flex-wrap items-center gap-4">
+                  <label class="flex items-center gap-1.5"><input type="checkbox" ${s.featured?'checked':''} onchange="SITE_CONFIG.subsites[${i}].featured=this.checked; saveLocalPreview()" class="accent-[#e84a27]"/><span>Featured</span></label>
+                  <label class="flex items-center gap-1.5"><input type="checkbox" ${s.viewOnly?'checked':''} onchange="SITE_CONFIG.subsites[${i}].viewOnly=this.checked; saveLocalPreview()" class="accent-[#e84a27]"/><span>View Only</span></label>
+                  <label class="flex items-center gap-1.5"><input type="checkbox" ${s.returnPayEnabled!==false?'checked':''} onchange="SITE_CONFIG.subsites[${i}].returnPayEnabled=this.checked; saveLocalPreview()" class="accent-[#e84a27]"/><span>Return-to-Pay Popup</span></label>
+                </div>
+                <button onclick="SITE_CONFIG.subsites.splice(${i},1); saveLocalPreview(); switchAdminTab('subsites')" class="text-red-400 hover:underline">Delete</button>
+              </div>
+            </div>`).join('')}</div>`;
+      } else if (tab === 'pdfs') {
+        body.innerHTML = `
+          <div class="flex justify-between items-center"><h3 class="text-base font-medium text-emberbright">Manage PDFs & Files</h3><button onclick="addPdf()" class="px-3.5 py-2 rounded-xl bg-ember text-cream text-xs font-medium">+ Add PDF</button></div>
+          <div class="space-y-3">${SITE_CONFIG.pdfs.map((p, i) => `
+            <div class="glass-card rounded-2xl p-4 space-y-2.5 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input value="${esc(p.title)}" onchange="SITE_CONFIG.pdfs[${i}].title=this.value; saveLocalPreview()" placeholder="PDF Title" class="bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream"/>
+                <input value="${esc(p.category)}" onchange="SITE_CONFIG.pdfs[${i}].category=this.value; saveLocalPreview()" placeholder="Category" class="bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream"/>
+              </div>
+              <div class="grid grid-cols-3 gap-2 items-center">
+                <label class="flex items-center gap-2"><input type="checkbox" ${p.isFree?'checked':''} onchange="SITE_CONFIG.pdfs[${i}].isFree=this.checked; saveLocalPreview(); switchAdminTab('pdfs')" class="accent-[#e84a27]"/><span>Free PDF</span></label>
+                <input type="number" value="${p.priceInr}" onchange="SITE_CONFIG.pdfs[${i}].priceInr=Number(this.value); saveLocalPreview()" placeholder="Price INR" class="bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream"/>
+                <input type="number" value="${p.priceUsd}" onchange="SITE_CONFIG.pdfs[${i}].priceUsd=Number(this.value); saveLocalPreview()" placeholder="Price USD" class="bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream"/>
+              </div>
+              <input value="${esc(p.fileUrl || '')}" onchange="SITE_CONFIG.pdfs[${i}].fileUrl=this.value; saveLocalPreview()" placeholder="GitHub/Direct PDF URL (e.g. ./pdfs/guide.pdf)" class="w-full bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream font-mono"/>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <label class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer">
+                  <span>Upload .PDF File (under 2MB)</span>
+                  <input type="file" accept=".pdf" class="hidden" onchange="uploadPdfFile(event, ${i})"/>
+                </label>
+                <span class="font-mono text-[10px] text-emerald-400">${p.fileDataUrl ? '✓ Embedded: ' + (p.fileName || 'file.pdf') : (p.fileUrl ? '✓ Linked URL' : 'No file yet')}</span>
+                <button onclick="SITE_CONFIG.pdfs.splice(${i},1); saveLocalPreview(); switchAdminTab('pdfs')" class="text-red-400 hover:underline">Delete</button>
+              </div>
+            </div>`).join('')}</div>`;
+      } else if (tab === 'pay') {
+        const pay = SITE_CONFIG.payments;
+        body.innerHTML = `
+          <div class="glass-card rounded-2xl p-5 space-y-3 text-xs">
+            <h3 class="text-base font-medium text-emberbright">UPI & Payment Settings</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="space-y-1"><span class="text-zincmute">UPI ID</span><input value="${esc(pay.upiId)}" onchange="SITE_CONFIG.payments.upiId=this.value; saveLocalPreview()" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-cream font-mono"/></label>
+              <label class="space-y-1"><span class="text-zincmute">Payee Name</span><input value="${esc(pay.payeeName)}" onchange="SITE_CONFIG.payments.payeeName=this.value; saveLocalPreview()" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-cream"/></label>
+            </div>
+          </div>
+          <div class="flex justify-between items-center"><h3 class="text-base font-medium text-emberbright">Pricing Packages</h3><button onclick="addPackage()" class="px-3.5 py-2 rounded-xl bg-ember text-cream text-xs font-medium">+ Add Package</button></div>
+          <div class="space-y-3">${pay.packages.map((pk, i) => `
+            <div class="glass-card rounded-2xl p-4 space-y-2.5 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input value="${esc(pk.title)}" onchange="SITE_CONFIG.payments.packages[${i}].title=this.value; saveLocalPreview()" placeholder="Package Title" class="bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream"/>
+                <input value="${esc(pk.turnaround)}" onchange="SITE_CONFIG.payments.packages[${i}].turnaround=this.value; saveLocalPreview()" placeholder="Delivery Time" class="bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream"/>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="number" value="${pk.priceInr}" onchange="SITE_CONFIG.payments.packages[${i}].priceInr=Number(this.value); saveLocalPreview()" placeholder="Price INR (₹)" class="bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream font-mono"/>
+                <input type="number" value="${pk.priceUsd}" onchange="SITE_CONFIG.payments.packages[${i}].priceUsd=Number(this.value); saveLocalPreview()" placeholder="Price USD ($)" class="bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream font-mono"/>
+              </div>
+              <textarea rows="2" onchange="SITE_CONFIG.payments.packages[${i}].features=this.value.split('\\n').filter(Boolean); saveLocalPreview()" placeholder="Features (one per line)" class="w-full bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream">${(pk.features || []).join('\n')}</textarea>
+              <div class="flex justify-between items-center">
+                <label class="flex items-center gap-2"><input type="checkbox" ${pk.popular?'checked':''} onchange="SITE_CONFIG.payments.packages[${i}].popular=this.checked; saveLocalPreview()" class="accent-[#e84a27]"/><span>Mark Popular</span></label>
+                <button onclick="SITE_CONFIG.payments.packages.splice(${i},1); saveLocalPreview(); switchAdminTab('pay')" class="text-red-400 hover:underline">Delete</button>
+              </div>
+            </div>`).join('')}</div>`;
+      } else if (tab === 'works') {
+        body.innerHTML = `
+          <div class="flex justify-between items-center"><h3 class="text-base font-medium text-emberbright">Manage Portfolio Works</h3><button onclick="addWork()" class="px-3.5 py-2 rounded-xl bg-ember text-cream text-xs font-medium">+ Add Work</button></div>
+          <div class="space-y-3">${SITE_CONFIG.works.map((w, i) => `
+            <div class="glass-card rounded-2xl p-4 space-y-2.5 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input value="${esc(w.title)}" onchange="SITE_CONFIG.works[${i}].title=this.value; saveLocalPreview()" placeholder="Title" class="bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream"/>
+                <select onchange="SITE_CONFIG.works[${i}].category=this.value; saveLocalPreview()" class="bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream">
+                  ${['Reels / Shorts','Motion','Cinematic','Web'].map(c => `<option ${w.category===c?'selected':''}>${c}</option>`).join('')}
+                </select>
+                <input value="${esc(w.duration)}" onchange="SITE_CONFIG.works[${i}].duration=this.value; saveLocalPreview()" placeholder="Duration" class="bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream font-mono"/>
+              </div>
+              <input value="${esc(w.url)}" onchange="SITE_CONFIG.works[${i}].url=this.value; saveLocalPreview()" placeholder="Link URL" class="w-full bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream font-mono"/>
+              <textarea rows="2" onchange="SITE_CONFIG.works[${i}].desc=this.value; saveLocalPreview()" class="w-full bg-obsidian border border-white/15 rounded-lg px-3 py-2 text-cream">${esc(w.desc)}</textarea>
+              <div class="text-right"><button onclick="SITE_CONFIG.works.splice(${i},1); saveLocalPreview(); switchAdminTab('works')" class="text-red-400 hover:underline">Delete</button></div>
+            </div>`).join('')}</div>`;
+      } else if (tab === 'security') {
+        body.innerHTML = `
+          <div class="glass-card rounded-2xl p-5 space-y-4 text-xs">
+            <h3 class="text-base font-medium text-emberbright">Security & Secret Admin URL</h3>
+            <label class="block space-y-1">
+              <span class="text-zincmute">Secret Admin URL Slug (Current: #/${SITE_CONFIG.security.secretSlug})</span>
+              <input id="sec-slug" value="${esc(SITE_CONFIG.security.secretSlug)}" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-cream font-mono"/>
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="sec-pw1" type="password" placeholder="New Password" class="bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-cream"/>
+              <input id="sec-pw2" type="password" placeholder="Confirm New Password" class="bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-cream"/>
+            </div>
+            <button onclick="saveSecurity()" class="px-5 py-2.5 rounded-xl bg-cream text-obsidian font-medium">Update Security Settings</button>
+          </div>
+          <div class="glass-card rounded-2xl p-5 space-y-3 text-xs border border-ember/40">
+            <h3 class="text-base font-medium text-emberbright">Publish to GitHub & Custom Domain</h3>
+            <p class="text-zincmute leading-relaxed">Click below to download a fresh, self-contained <code class="text-cream">index.html</code> with all your text edits, prices, sub-websites, PDFs, and password hash baked in. Upload it to your GitHub repository to update your live domain globally.</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="downloadBakedHtml()" class="px-5 py-2.5 rounded-xl bg-ember text-cream font-medium">⬇ Download Updated index.html</button>
+              <button onclick="exportConfigJson()" class="px-4 py-2.5 rounded-xl bg-white/10 text-cream">Export site-config.json</button>
+              <button onclick="resetLocalPreview()" class="px-4 py-2.5 rounded-xl bg-red-500/20 text-red-300">Reset Local Preview</button>
+            </div>
+          </div>`;
+      }
+    }
+
+    function saveAdminTexts() {
+      const b = SITE_CONFIG.brand;
+      b.name = document.getElementById('a-name').value.trim() || b.name;
+      b.handle = document.getElementById('a-handle').value.trim() || b.handle;
+      b.igUrl = document.getElementById('a-igurl').value.trim() || b.igUrl;
+      b.email = document.getElementById('a-email').value.trim() || b.email;
+      b.status = document.getElementById('a-status').value.trim() || b.status;
+      b.heroTop = document.getElementById('a-htop').value;
+      b.heroItalic = document.getElementById('a-hital').value;
+      b.heroSub = document.getElementById('a-hsub').value;
+      b.manifesto = document.getElementById('a-mf').value;
+      saveLocalPreview();
+      showToast('Texts saved!');
+    }
+
+    function addSubsite() {
+      SITE_CONFIG.subsites.unshift({ id: 's' + Date.now(), title: 'New Sub-Website', category: 'Proposal & Romantic', badge: 'VIEW ONLY', url: '#demo-proposal', desc: 'Describe your custom website here.', grad: 'from-ember/40 via-obsidian to-charcoal', featured: false, viewOnly: true, promptTitle: 'Want a Proposal Website?', priceInr: 299, priceUsd: 5, returnPayEnabled: true });
+      saveLocalPreview(); switchAdminTab('subsites');
+    }
+    function addPdf() {
+      SITE_CONFIG.pdfs.unshift({ id: 'p' + Date.now(), title: 'New PDF Guide', category: 'Guide', isFree: true, priceInr: 0, priceUsd: 0, desc: 'PDF description here.', fileUrl: '', fileDataUrl: '', fileName: 'guide.pdf' });
+      saveLocalPreview(); switchAdminTab('pdfs');
+    }
+    function addPackage() {
+      SITE_CONFIG.payments.packages.push({ id: 'pk' + Date.now(), title: 'New Package', tagline: 'Package subtitle', priceInr: 499, priceUsd: 7, turnaround: '48 hrs', popular: false, features: ['Feature 1', 'Feature 2'] });
+      saveLocalPreview(); switchAdminTab('pay');
+    }
+    function addWork() {
+      SITE_CONFIG.works.unshift({ id: 'w' + Date.now(), title: 'NEW PROJECT', client: 'Jesse Clips', category: 'Reels / Shorts', duration: '00:30', url: 'https://instagram.com/jesseclips._', desc: 'Project breakdown.', grad: 'from-ember/50 via-obsidian to-charcoal' });
+      saveLocalPreview(); switchAdminTab('works');
+    }
+
+    function uploadPdfFile(ev, idx) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) { showToast('Tip: Files > 2MB are best hosted in GitHub /pdfs/ folder'); }
+      const reader = new FileReader();
+      reader.onload = () => {
+        SITE_CONFIG.pdfs[idx].fileDataUrl = reader.result;
+        SITE_CONFIG.pdfs[idx].fileName = file.name;
+        saveLocalPreview(); switchAdminTab('pdfs');
+        showToast('PDF attached: ' + file.name);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveSecurity() {
+      const slug = document.getElementById('sec-slug').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+      const p1 = document.getElementById('sec-pw1').value, p2 = document.getElementById('sec-pw2').value;
+      if (slug) SITE_CONFIG.security.secretSlug = slug;
+      if (p1) {
+        if (p1 !== p2) { showToast('Passwords do not match!'); return; }
+        SITE_CONFIG.security.passwordHash = sha256(p1);
+      }
+      saveLocalPreview();
+      showToast('Security updated! Download index.html to publish.');
+    }
+
+    // 1-Click Self-Baking index.html Download for GitHub
+    function downloadBakedHtml() {
+      const startMarker = '/*__JC_CONFIG_START__*/';
+      const endMarker = '/*__JC_CONFIG_END__*/';
+      const sIdx = PRISTINE_TEMPLATE_HTML.indexOf(startMarker);
+      const eIdx = PRISTINE_TEMPLATE_HTML.indexOf(endMarker);
+      if (sIdx === -1 || eIdx === -1) { showToast('Export marker error'); return; }
+      const newConfigBlock = `${startMarker}\n    let SITE_CONFIG = ${JSON.stringify(SITE_CONFIG, null, 2)};\n    `;
+      const baked = PRISTINE_TEMPLATE_HTML.slice(0, sIdx) + newConfigBlock + PRISTINE_TEMPLATE_HTML.slice(eIdx);
+      const blob = new Blob([baked], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'index.html'; a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Downloaded index.html — ready for GitHub!');
+    }
+
+    function exportConfigJson() {
+      const blob = new Blob([JSON.stringify(SITE_CONFIG, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'site-config.json'; a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Exported site-config.json');
+    }
+
+    function resetLocalPreview() {
+      localStorage.removeItem('jc_site_config_v1');
+      location.reload();
+    }
+
+    /* -------------------------------------------------------------------
+       7. UTILITIES (MODAL, FAQ, INQUIRY, CLIPBOARD, TOAST)
+       ------------------------------------------------------------------- */
+    function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function toggleFaq(btn) {
+      const b = btn.nextElementSibling;
+      btn.querySelector('.faq-ic').textContent = b.classList.toggle('hidden') ? '+' : '−';
+    }
+    function submitInquiry() {
+      const n = document.getElementById('inq-name').value.trim() || 'Client';
+      const ig = document.getElementById('inq-ig').value.trim() || '@handle';
+      const m = document.getElementById('inq-msg').value.trim() || 'Interested in working together!';
+      copyText(`Hi Jesse Clips! I'm ${n} (${ig}). ${m}`, 'Copied! Opening Instagram...');
+      setTimeout(() => window.open(SITE_CONFIG.brand.igUrl, '_blank'), 650);
+    }
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      const m = document.getElementById('app-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeModal() {
+      const m = document.getElementById('app-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function copyText(str, msg = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = str; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(msg);
+    }
+    let toastT;
+    function showToast(msg) {
+      const b = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = msg;
+      b.classList.remove('translate-x-[150%]', 'opacity-0');
+      clearTimeout(toastT);
+      toastT = setTimeout(() => b.classList.add('translate-x-[150%]', 'opacity-0'), 2500);
+    }
+
+    // Boot App: Try optional site-config.json -> merge localStorage preview -> render
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch('./site-config.json?v=' + Date.now());
+        if (res.ok) SITE_CONFIG = await res.json();
+      } catch (e) {}
+      try {
+        const saved = localStorage.getItem('jc_site_config_v1');
+        if (saved) SITE_CONFIG = JSON.parse(saved);
+      } catch (e) {}
+
+      selectCreatePill(0);
+      renderAll();
+      if (!checkSecretRoute()) {
+        const h = window.location.hash.replace('#', '');
+        navigateTo(PUBLIC_PAGES.includes(h) ? h : 'home', true);
+      }
+    });
+  </script>
+</body>
+</html>
