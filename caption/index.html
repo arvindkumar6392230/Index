@@ -1,0 +1,3412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JesseClips Studio — Offline AI Video Captions</title>
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & BASE STYLES (100% Self-Contained, Zero CDN Required)
+       ========================================================================= */
+    :root {
+      --bg: #07080c;
+      --panel: #0d0f16;
+      --card: #12141d;
+      --card-hover: #20202b;
+      --border: #1f2331;
+      --text: #f4f4f6;
+      --muted: #9ca3af;
+      --dim: #6b7280;
+      --cyan: #facc15;
+      --cyan-dark: #ca8a04;
+      --purple: #2563eb;
+      --pink: #f97316;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--panel); }
+    ::-webkit-scrollbar-thumb { background: #2e2e3d; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #45455a; }
+
+    /* =========================================================================
+       2. HEADER
+       ========================================================================= */
+    .studio-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(17, 17, 22, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+    }
+
+    .header-inner {
+      max-width: 1600px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--cyan), #3b82f6, var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(250, 204, 21, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-cyan {
+      background: rgba(250, 204, 21, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(250, 204, 21, 0.3);
+    }
+
+    .badge-offline {
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--emerald);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       3. BUTTONS, SELECTS & INPUTS
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #eab308, #2563eb);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(6, 182, 212, 0.25);
+    }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+    .btn-export {
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.25);
+    }
+    .btn-export:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: var(--card-hover); border-color: #3a3a4c; }
+
+    .btn-accent-soft {
+      background: rgba(250, 204, 21, 0.12);
+      color: var(--cyan);
+      border-color: rgba(250, 204, 21, 0.3);
+    }
+    .btn-accent-soft:hover { background: rgba(250, 204, 21, 0.2); }
+
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: var(--radius-sm); }
+    .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 6px; }
+    .btn-icon { width: 36px; height: 36px; padding: 0; border-radius: 10px; }
+
+    .select-input {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      outline: none;
+    }
+    .select-input:focus { border-color: var(--cyan); }
+
+    /* Range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+      width: 100%;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #272736;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--cyan);
+      margin-top: -4.5px;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.5);
+    }
+
+    /* =========================================================================
+       4. MAIN WORKSPACE LAYOUT
+       ========================================================================= */
+    .workspace {
+      flex: 1;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 1024px) {
+      .workspace {
+        grid-template-columns: minmax(0, 7fr) minmax(350px, 4.5fr);
+      }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .panel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: rgba(24, 24, 32, 0.65);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    /* Canvas Stage */
+    .canvas-stage {
+      position: relative;
+      flex: 1;
+      min-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background-color: #0c0c10;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 20px 20px;
+      overflow: hidden;
+    }
+
+    @media (min-width: 1024px) {
+      .canvas-stage { min-height: 490px; }
+    }
+
+    .dropzone {
+      width: 100%;
+      max-width: 480px;
+      border: 2px dashed #333344;
+      border-radius: var(--radius-lg);
+      padding: 36px 24px;
+      text-align: center;
+      background: rgba(24, 24, 32, 0.72);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .dropzone:hover, .dropzone.drop-active {
+      border-color: var(--cyan);
+      background: rgba(250, 204, 21, 0.08);
+    }
+
+    .dropzone-icon {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.16), rgba(37, 99, 235, 0.16));
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+    }
+
+    .dropzone h2 { margin: 0 0 6px; font-size: 19px; }
+    .dropzone p { margin: 0 0 18px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+    #previewCanvas {
+      max-width: 100%;
+      max-height: 58vh;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: #000;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+    }
+
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 9, 11, 0.84);
+      backdrop-filter: blur(6px);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid rgba(250, 204, 21, 0.2);
+      border-top-color: var(--cyan);
+      animation: spin 0.85s linear infinite;
+      margin-bottom: 14px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .progress-track {
+      width: 100%;
+      max-width: 300px;
+      height: 8px;
+      background: #232330;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    /* Transport & Waveform */
+    .transport {
+      border-top: 1px solid var(--border);
+      background: rgba(24, 24, 32, 0.72);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: opacity 0.2s ease;
+    }
+
+    .transport.disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .waveform-box {
+      width: 100%;
+      height: 62px;
+      background: #09090b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #waveformCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: ew-resize;
+    }
+
+    .sync-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(9, 9, 11, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .sync-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mono { font-family: var(--font-mono); }
+
+    /* =========================================================================
+       5. RIGHT STUDIO SIDEBAR (TABS)
+       ========================================================================= */
+    .sidebar {
+      max-height: 84vh;
+    }
+    @media (min-width: 1024px) {
+      .sidebar { max-height: calc(100vh - 104px); }
+    }
+
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 6px;
+      background: rgba(24, 24, 32, 0.7);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+    .tab-btn.active {
+      background: rgba(250, 204, 21, 0.14);
+      color: var(--cyan);
+      border-color: rgba(250, 204, 21, 0.3);
+    }
+
+    .tab-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+
+    /* Templates Grid */
+    .templates-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .tpl-card {
+      text-align: left;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      padding: 0;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+    .tpl-card:hover { border-color: #46465c; }
+    .tpl-card.selected {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.25);
+    }
+
+    .tpl-preview {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 8px;
+    }
+
+    .tpl-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #d4d4d8;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .tpl-footer {
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Offline AI & Script Sync Cards */
+    .tool-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+    .tool-card h4 { margin: 0 0 4px; font-size: 13px; display: flex; align-items: center; justify-content: space-between; }
+    .tool-card p { margin: 0 0 10px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+    .text-area {
+      width: 100%;
+      min-height: 92px;
+      background: #0d0d12;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 8px;
+    }
+    .text-area:focus { border-color: var(--cyan); }
+
+    /* Caption Segment Cards */
+    .seg-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      margin-bottom: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .seg-card.active {
+      border-color: rgba(250, 204, 21, 0.75);
+      background: rgba(250, 204, 21, 0.08);
+    }
+
+    .num-input, .text-input {
+      background: #0d0d12;
+      color: var(--text);
+      border: 1px solid #2c2c3a;
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 12px;
+      outline: none;
+    }
+    .num-input { width: 62px; font-family: var(--font-mono); }
+    .text-input { width: 100%; padding: 7px 9px; font-size: 13px; }
+    .num-input:focus, .text-input:focus { border-color: var(--cyan); }
+
+    /* Style Controls */
+    .control-group { margin-bottom: 14px; }
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .color-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    /* Modal & Toasts */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .toast-stack {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 340px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      background: rgba(20, 20, 28, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      animation: slideIn 0.22s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(30px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .tap-sync-box {
+      background: rgba(250, 204, 21, 0.08);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .tap-word-pill {
+      display: inline-block;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--cyan);
+      background: #0d0d12;
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      border-radius: 8px;
+      padding: 6px 14px;
+      margin: 6px 0;
+      min-width: 110px;
+    }
+
+    .engine-status-pill {
+      font-size: 11px;
+      color: var(--muted);
+      background: #0d0d12;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      margin-bottom: 9px;
+      line-height: 1.4;
+    }
+
+    .hidden { display: none !important; }
+
+        /* ===== JesseClips Studio theme ===== */
+    :root { --yellow:#facc15; --blue:#2563eb; --font-display:"Archivo Black","Arial Black","Segoe UI Black",Impact,system-ui,sans-serif; }
+    body { background:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.06) 1px, transparent 0) 0 0/26px 26px,
+      radial-gradient(900px 520px at 85% -10%, rgba(37,99,235,.16), transparent 60%),
+      radial-gradient(800px 480px at 0% 0%, rgba(250,204,21,.07), transparent 55%), var(--bg); }
+    .studio-header { background:rgba(7,8,12,.78); backdrop-filter:blur(16px); border-bottom:1px solid var(--border); }
+    .brand-icon { width:42px; height:42px; border-radius:12px; background:var(--yellow); color:#0a0a0a; font:900 24px/1 var(--font-display); font-style:italic; box-shadow:3px 3px 0 var(--blue); transform:rotate(-4deg); }
+    .brand-title { font-family:var(--font-display); font-size:17px; letter-spacing:.01em; text-transform:uppercase; }
+    .brand-sub, .section-label, .badge, .eyebrow, .engine-status-pill, .mono { font-family:var(--font-mono); }
+    .brand-sub { color:var(--yellow); letter-spacing:.02em; }
+    .badge-cyan { background:rgba(250,204,21,.12); }
+    .section-label { text-transform:uppercase; letter-spacing:.12em; font-size:10.5px; color:var(--dim); }
+    .header-actions { background:var(--card); border:1px solid var(--border); padding:5px; border-radius:999px; }
+    .select-input { border-radius:999px; background:#0b0d14; }
+    .btn { border-radius:999px; font-weight:700; transition:transform .15s, box-shadow .15s, filter .15s; }
+    .btn-primary { background:var(--yellow); color:#0a0a0a; box-shadow:0 6px 22px rgba(250,204,21,.28); }
+    .btn-export { background:var(--blue); color:#fff; box-shadow:0 6px 22px rgba(37,99,235,.38); }
+    .btn-secondary { background:#0d0f16; }
+    .btn-accent-soft { border-radius:999px; }
+    .btn:hover { transform:translateY(-2px); filter:brightness(1.06); }
+    .btn:focus-visible, .select-input:focus-visible, input:focus-visible, textarea:focus-visible { outline:2px solid var(--yellow); outline-offset:2px; }
+    .panel, .tool-card, .tpl-card, .seg-card, .modal-box { border-radius:20px; border:1px solid var(--border); background:linear-gradient(180deg,#12141d,#0d0f16); box-shadow:0 14px 40px rgba(0,0,0,.35); }
+    .tool-card:hover, .tpl-card:hover { border-color:rgba(250,204,21,.45); }
+    .tab-btn { border-radius:999px; font-weight:700; }
+    .tab-btn.active { background:var(--yellow)!important; color:#0a0a0a!important; }
+    .dropzone { border-radius:26px; border:2px dashed rgba(250,204,21,.35); background:radial-gradient(500px 260px at 50% 0%, rgba(37,99,235,.18), transparent 70%), #0b0d14; }
+    .dropzone:hover, .dropzone.drop-active { border-color:var(--yellow); box-shadow:0 0 0 6px rgba(250,204,21,.08); }
+    .dropzone-icon { background:var(--yellow); color:#0a0a0a; border-radius:20px; box-shadow:4px 4px 0 var(--blue); transform:rotate(-4deg); }
+    .dropzone h2 { font-family:var(--font-display); font-size:clamp(24px,3.4vw,38px); line-height:1.08; text-transform:uppercase; letter-spacing:.005em; }
+    .hl { display:inline-block; background:var(--yellow); color:#0a0a0a; padding:0 .3em; border-radius:8px; transform:rotate(-2deg); box-shadow:4px 4px 0 var(--blue); }
+    .eyebrow { display:inline-block; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:#93c5fd; border:1px solid rgba(37,99,235,.5); background:rgba(37,99,235,.12); padding:5px 12px; border-radius:999px; margin-bottom:14px; }
+    .engine-status-pill { border-radius:12px; background:rgba(250,204,21,.07); border:1px solid rgba(250,204,21,.25); }
+    .progress-fill { background:linear-gradient(90deg,var(--yellow),#f97316); }
+    .spinner { border-top-color:var(--yellow); }
+    @media (prefers-reduced-motion:reduce) { * { transition:none!important; animation:none!important; } }
+  </style>
+</head>
+<body>
+
+  <!-- ================= HEADER ================= -->
+  <header class="studio-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">J</div>
+        <div>
+          <h1 class="brand-title">
+            JesseClips Studio
+            <span class="badge badge-cyan">OFFLINE</span>
+            <span id="networkBadge" class="badge badge-offline">
+              <span style="width:6px;height:6px;border-radius:50%;background:currentColor;"></span>
+              <span id="networkText">Offline Ready</span>
+            </span>
+          </h1>
+          <p class="brand-sub">@jesseclips._ • AI captions • Hindi · English · Hinglish</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <select id="languageSelect" class="select-input" title="Speech Language">
+          <option value="auto">Auto-Detect</option>
+          <option value="en">English</option>
+          <option value="hi">Hindi (हिन्दी)</option>
+          <option value="hinglish">Hinglish (Roman)</option>
+        </select>
+
+        <button id="runLocalAiBtn" class="btn btn-primary" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span>Generate Caption</span>
+        </button>
+
+        <button id="exportSrtBtn" class="btn btn-secondary" disabled title="Download .SRT file">
+          <span>Export .SRT</span>
+        </button>
+
+        <button id="exportVideoBtn" class="btn btn-export" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          <span>Export Video</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN WORKSPACE ================= -->
+  <main class="workspace">
+
+    <!-- LEFT: VIDEO PREVIEW & WAVEFORM TRANSPORT -->
+    <section class="panel">
+      <div class="panel-bar">
+        <div style="display:flex;align-items:center;overflow:hidden;">
+          <span class="status-dot"></span>
+          <span id="videoMetaText" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">No video loaded</span>
+        </div>
+        <button id="replaceVideoBtn" class="btn btn-secondary btn-xs hidden">Replace Video</button>
+      </div>
+
+      <div class="canvas-stage">
+        <!-- Upload Dropzone -->
+        <div id="uploadDropzone" class="dropzone">
+          <div class="dropzone-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <span class="eyebrow">Open for reels · shorts · collabs</span>
+          <h2>Drop a video. <span class="hl">Get captions.</span></h2>
+          <p>Works 100% locally in your browser — supports MP4, WebM &amp; MOV in 9:16 Reels, 1:1 Square, and 16:9 Landscape.</p>
+          <button type="button" id="browseVideoBtn" class="btn btn-primary">Choose Video File</button>
+          <p style="font-size:11px;margin:14px 0 0;color:var(--dim);">
+            Ready to embed on Vercel (e.g., <code>jesseclips.vercel.app/captions</code>) or run offline from disk.
+          </p>
+        </div>
+
+        <canvas id="previewCanvas" class="hidden"></canvas>
+        <video id="sourceVideo" playsinline preload="auto" class="hidden"></video>
+
+        <!-- Local AI Processing Overlay -->
+        <div id="aiOverlay" class="loading-overlay hidden">
+          <div class="spinner"></div>
+          <h3 id="aiTitle" style="margin:0 0 6px;font-size:16px;">Starting JesseClips AI...</h3>
+          <p id="aiSub" style="margin:0;font-size:12.5px;color:var(--muted);max-width:340px;">First run caches the multilingual Whisper model (~40MB) in your browser so future runs work 100% offline.</p>
+          <div class="progress-track">
+            <div id="aiProgressFill" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transport Controls -->
+      <div id="transportBar" class="transport disabled">
+        <!-- Waveform -->
+        <div>
+          <div class="row-between" style="font-size:11px;color:var(--muted);margin-bottom:5px;">
+            <span>Audio Waveform &amp; Voice Sync (Click/Drag to Scrub)</span>
+            <span id="vadBadge" class="mono" style="font-size:10.5px;">Waiting for audio...</span>
+          </div>
+          <div class="waveform-box">
+            <canvas id="waveformCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Precision Voice Sync Offset Toolbar -->
+        <div class="sync-toolbar">
+          <div class="sync-group">
+            <span style="font-size:11px;font-weight:700;white-space:nowrap;">Sync Offset:</span>
+            <button id="syncMinusBtn" class="btn btn-secondary btn-xs mono">-50ms</button>
+            <input id="syncOffsetSlider" type="range" min="-1000" max="1000" step="10" value="0" />
+            <button id="syncPlusBtn" class="btn btn-secondary btn-xs mono">+50ms</button>
+            <span id="syncOffsetVal" class="mono" style="font-size:11px;color:var(--cyan);min-width:46px;text-align:right;">0ms</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="syncResetBtn" class="btn btn-secondary btn-xs">Reset</button>
+            <button id="resnapVadBtn" class="btn btn-accent-soft btn-xs" disabled>Re-Snap to Voice (VAD)</button>
+          </div>
+        </div>
+
+        <!-- Seek Bar -->
+        <div class="row-between">
+          <span id="curTimeText" class="mono" style="font-size:12px;min-width:44px;">00:00</span>
+          <input id="seekSlider" type="range" min="0" max="100" step="0.01" value="0" />
+          <span id="durTimeText" class="mono" style="font-size:12px;color:var(--muted);min-width:44px;text-align:right;">00:00</span>
+        </div>
+
+        <!-- Playback Buttons -->
+        <div class="row-between">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button id="skipBackBtn" class="btn btn-secondary btn-icon" title="Back 2s">-2s</button>
+            <button id="playPauseBtn" class="btn btn-primary btn-icon" title="Play / Pause (Space)">
+              <svg id="playIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <svg id="pauseIcon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            </button>
+            <button id="skipFwdBtn" class="btn btn-secondary btn-icon" title="Forward 2s">+2s</button>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:8px;width:130px;">
+            <button id="muteBtn" class="btn btn-secondary btn-xs" title="Mute">Vol</button>
+            <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="1" />
+          </div>
+        </div>
+      </div>
+
+      <input id="videoFileInput" type="file" accept="video/*,.mp4,.m4v,.mov,.webm,.mkv,.avi,.3gp" class="hidden" />
+      <input id="srtFileInput" type="file" accept=".srt,text/plain" class="hidden" />
+    </section>
+
+    <!-- RIGHT: STUDIO SIDEBAR -->
+    <aside class="panel sidebar">
+      <div class="tabs-bar">
+        <button class="tab-btn active" data-tab="engine">AI / Sync</button>
+        <button class="tab-btn" data-tab="templates">Templates</button>
+        <button class="tab-btn" data-tab="captions">Captions <span id="capCountBadge" class="badge badge-cyan hidden" style="padding:1px 5px;font-size:9px;">0</span></button>
+        <button class="tab-btn" data-tab="style">Style</button>
+      </div>
+
+      <div class="tab-content">
+
+        <!-- TAB 1: OFFLINE AI & SCRIPT SYNC ENGINE -->
+        <div id="tab-engine" class="tab-panel">
+          <p class="section-label">100% Local &amp; Offline Engines</p>
+
+          <!-- Engine A: Local Whisper AI (True Cross-Attention Word Timestamps) -->
+          <div class="tool-card">
+            <h4>
+              <span>1. In-Browser Whisper AI</span>
+              <span class="badge badge-cyan">Word-Synced</span>
+            </h4>
+            <p>Uses cross-attention word-timestamped Whisper models directly in your browser (WebAssembly). Installs once into your browser, then runs 100% offline. Optional: drop a <code>vendor/</code> and <code>models/</code> folder next to this file and serve it locally for a no-internet install.</p>
+            <div style="display:flex;gap:8px;margin-bottom:9px;">
+              <select id="whisperModelSelect" class="select-input" style="flex:1;padding:6px 9px;font-size:12px;" title="Choose local AI model accuracy">
+                <option value="onnx-community/whisper-base_timestamped">Whisper Base — Balanced speed/accuracy (~81MB)</option>
+                <option value="onnx-community/whisper-small_timestamped">Whisper Small — Most accurate, Hindi/Hinglish (~250MB)</option>
+                <option value="onnx-community/whisper-tiny_timestamped">Whisper Tiny — Fastest Multilingual (~42MB)</option>
+              </select>
+            </div>
+            <div id="aiEngineStatus" class="engine-status-pill">
+              Ready • True word-level cross-attention timestamps enabled.
+            </div>
+            <button id="panelLocalAiBtn" class="btn btn-primary btn-sm" style="width:100%;" disabled>
+              Generate Caption
+            </button>
+          </div>
+
+          <!-- Engine B: 100% Zero-Download Offline Script Sync + Live Tap-to-Sync -->
+          <div class="tool-card">
+            <h4>
+              <span>2. Offline Script Auto-Sync</span>
+              <span class="badge badge-offline">Zero Download</span>
+            </h4>
+            <p>Works with zero internet &amp; zero downloads. Paste your English, Hindi, or Hinglish script and auto-align to speech energy — or use <strong>Tap-to-Sync</strong> for exact millisecond timing.</p>
+            <textarea id="offlineScriptInput" class="text-area" placeholder="Paste your spoken script here (English, हिन्दी, or Hinglish)..."></textarea>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <button id="syncScriptBtn" class="btn btn-accent-soft btn-sm" disabled>
+                Auto-Sync (VAD)
+              </button>
+              <button id="startTapSyncBtn" class="btn btn-secondary btn-sm" disabled>
+                Tap-to-Sync Live
+              </button>
+            </div>
+
+            <!-- Interactive Live Tap-to-Sync Panel -->
+            <div id="tapSyncPanel" class="tap-sync-box hidden">
+              <div style="font-size:11px;color:var(--muted);">Press <strong>SPACE</strong> or click button when speaker says:</div>
+              <div id="tapSyncCurrentWord" class="tap-word-pill">—</div>
+              <div id="tapSyncProgress" class="mono" style="font-size:11px;color:var(--muted);margin-bottom:8px;">Word 0 / 0</div>
+              <div style="display:flex;gap:6px;justify-content:center;">
+                <button id="tapWordBtn" type="button" class="btn btn-primary btn-sm" style="flex:1;">Tap Word (Space)</button>
+                <button id="finishTapSyncBtn" type="button" class="btn btn-secondary btn-sm">Finish</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Engine C: Offline .SRT Import -->
+          <div class="tool-card" style="margin-bottom:0;">
+            <h4><span>3. Import Existing .SRT File</span></h4>
+            <p>Already have subtitles? Load any <code>.srt</code> file offline to apply modern animated templates and burn them into your video.</p>
+            <button id="importSrtBtn" class="btn btn-secondary btn-sm" style="width:100%;">
+              Import .SRT Subtitles
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2: TEMPLATES -->
+        <div id="tab-templates" class="tab-panel hidden">
+          <p class="section-label">6 Modern Animated Templates</p>
+          <div id="templatesGrid" class="templates-grid"></div>
+        </div>
+
+        <!-- TAB 3: CAPTIONS EDITOR -->
+        <div id="tab-captions" class="tab-panel hidden">
+          <div class="row-between" style="margin-bottom:10px;">
+            <p class="section-label" style="margin:0;">Synced Caption Timeline</p>
+            <button id="addSegBtn" class="btn btn-accent-soft btn-xs">+ Add Caption</button>
+          </div>
+          <div id="captionsEmpty" style="text-align:center;padding:36px 14px;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:12.5px;">
+            No captions yet. Use <strong>Local AI</strong>, <strong>Offline Script Auto-Sync</strong>, or <strong>Import .SRT</strong> to get started.
+          </div>
+          <div id="captionsList"></div>
+        </div>
+
+        <!-- TAB 4: STYLE CUSTOMIZER -->
+        <div id="tab-style" class="tab-panel hidden">
+          <p class="section-label">Customize Caption Style</p>
+
+          <div class="control-group">
+            <div class="control-header">
+              <span>Font Size</span>
+              <span id="styleFontSizeVal" class="mono" style="color:var(--cyan);">54px</span>
+            </div>
+            <input id="styleFontSize" type="range" min="24" max="96" step="1" value="54" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <span>Vertical Position (Y)</span>
+              <span id="stylePosYVal" class="mono" style="color:var(--cyan);">78%</span>
+            </div>
+            <input id="stylePosY" type="range" min="15" max="92" step="1" value="78" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <span>Outline Width</span>
+              <span id="styleStrokeWidthVal" class="mono" style="color:var(--cyan);">9px</span>
+            </div>
+            <input id="styleStrokeWidth" type="range" min="0" max="18" step="1" value="9" />
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <span>Words per Caption</span>
+              <span id="styleWordsPerCaptionVal" class="mono" style="color:var(--cyan);">4 words</span>
+            </div>
+            <input id="styleWordsPerCaption" type="range" min="2" max="6" step="1" value="4" />
+          </div>
+
+          <div class="color-grid">
+            <div class="color-box">
+              <div>
+                <div style="font-size:12px;font-weight:600;">Highlight</div>
+                <div id="styleHighlightHex" class="mono" style="font-size:10.5px;color:var(--muted);">#22D3EE</div>
+              </div>
+              <input id="styleHighlightColor" type="color" value="#22D3EE" style="width:32px;height:32px;border:0;background:transparent;cursor:pointer;" />
+            </div>
+            <div class="color-box">
+              <div>
+                <div style="font-size:12px;font-weight:600;">Base Text</div>
+                <div id="styleBaseHex" class="mono" style="font-size:10.5px;color:var(--muted);">#FFFFFF</div>
+              </div>
+              <input id="styleBaseColor" type="color" value="#FFFFFF" style="width:32px;height:32px;border:0;background:transparent;cursor:pointer;" />
+            </div>
+          </div>
+
+          <label class="toggle-row">
+            <span>Uppercase Text (ALL CAPS)</span>
+            <input id="styleUppercase" type="checkbox" style="width:16px;height:16px;accent-color:var(--cyan);" />
+          </label>
+
+          <label class="toggle-row">
+            <span>Word Pop Animation</span>
+            <input id="stylePopAnim" type="checkbox" checked style="width:16px;height:16px;accent-color:var(--cyan);" />
+          </label>
+        </div>
+
+      </div>
+    </aside>
+  </main>
+
+  <!-- ================= EXPORT VIDEO MODAL ================= -->
+  <div id="exportModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 id="exportTitle" style="margin:0 0 6px;font-size:16px;">Rendering Captioned Video...</h3>
+      <p id="exportSub" style="margin:0 0 16px;font-size:12.5px;color:var(--muted);">Burning captions &amp; original audio locally in your browser. Please keep this tab active.</p>
+
+      <div class="row-between mono" style="font-size:12px;margin-bottom:6px;">
+        <span id="exportStatus">Encoding frames...</span>
+        <span id="exportPct" style="color:var(--cyan);font-weight:700;">0%</span>
+      </div>
+      <div class="progress-track" style="max-width:none;margin:0 0 18px;">
+        <div id="exportProgressBar" class="progress-fill"></div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button id="cancelExportBtn" class="btn btn-secondary btn-sm">Cancel</button>
+        <a id="downloadReadyBtn" href="#" download="jesseclips-studio-video.webm" class="btn btn-primary btn-sm hidden">Download Video</a>
+        <button id="closeExportBtn" class="btn btn-secondary btn-sm hidden">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOASTS ================= -->
+  <div id="toastStack" class="toast-stack"></div>
+
+  <!-- ================= APPLICATION LOGIC ================= -->
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. TEMPLATES (6 Modern Animated Templates with Offline System/Devanagari Fonts)
+      // =========================================================================
+      const TEMPLATES = [
+        {
+          id: 'viral-cyan',
+          name: 'Viral Cyan',
+          badge: 'Default',
+          fontFamily: '"Arial Black", "Montserrat", system-ui, "Noto Sans Devanagari", "Nirmala UI", sans-serif',
+          fontWeight: '900',
+          fontSize: 54,
+          posY: 78,
+          baseColor: '#FFFFFF',
+          highlightColor: '#22D3EE',
+          strokeColor: '#000000',
+          strokeWidth: 9,
+          shadowColor: 'rgba(0,0,0,0.85)',
+          shadowBlur: 12,
+          uppercase: false,
+          popAnim: true,
+          popScale: 1.12,
+          mode: 'outline',
+          lineHeightMultiplier: 1.28,
+          bgGrad: 'linear-gradient(135deg, #0f172a, #083344)'
+        },
+        {
+          id: 'hormozi-gold',
+          name: 'Hormozi Gold',
+          badge: 'Viral',
+          fontFamily: '"Arial Black", Impact, system-ui, "Noto Sans Devanagari", "Nirmala UI", sans-serif',
+          fontWeight: '900',
+          fontSize: 58,
+          posY: 76,
+          baseColor: '#FFFFFF',
+          highlightColor: '#FACC15',
+          strokeColor: '#000000',
+          strokeWidth: 11,
+          shadowColor: 'rgba(0,0,0,0.95)',
+          shadowBlur: 15,
+          uppercase: true,
+          popAnim: true,
+          popScale: 1.18,
+          mode: 'outline',
+          lineHeightMultiplier: 1.25,
+          bgGrad: 'linear-gradient(135deg, #18181b, #451a03)'
+        },
+        {
+          id: 'neon-pill',
+          name: 'Neon Pill',
+          badge: 'Modern',
+          fontFamily: 'system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", "Nirmala UI", sans-serif',
+          fontWeight: '800',
+          fontSize: 50,
+          posY: 78,
+          baseColor: '#FFFFFF',
+          highlightColor: '#9333EA',
+          strokeColor: '#000000',
+          strokeWidth: 6,
+          shadowColor: 'rgba(0,0,0,0.75)',
+          shadowBlur: 10,
+          uppercase: false,
+          popAnim: true,
+          popScale: 1.06,
+          mode: 'pill',
+          lineHeightMultiplier: 1.35,
+          bgGrad: 'linear-gradient(135deg, #0f172a, #3b0764)'
+        },
+        {
+          id: 'emerald-pop',
+          name: 'Emerald Pop',
+          badge: 'Bold',
+          fontFamily: '"Arial Black", system-ui, "Noto Sans Devanagari", "Nirmala UI", sans-serif',
+          fontWeight: '900',
+          fontSize: 54,
+          posY: 78,
+          baseColor: '#FFFFFF',
+          highlightColor: '#4ADE80',
+          strokeColor: '#052E16',
+          strokeWidth: 9,
+          shadowColor: 'rgba(0,0,0,0.85)',
+          shadowBlur: 12,
+          uppercase: false,
+          popAnim: true,
+          popScale: 1.15,
+          mode: 'outline',
+          lineHeightMultiplier: 1.28,
+          bgGrad: 'linear-gradient(135deg, #18181b, #052e16)'
+        },
+        {
+          id: 'glass-box',
+          name: 'Glass Box',
+          badge: 'Clean',
+          fontFamily: 'system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", "Nirmala UI", sans-serif',
+          fontWeight: '700',
+          fontSize: 46,
+          posY: 80,
+          baseColor: '#F8FAFC',
+          highlightColor: '#38BDF8',
+          strokeColor: '#000000',
+          strokeWidth: 0,
+          shadowColor: 'rgba(0,0,0,0.45)',
+          shadowBlur: 6,
+          uppercase: false,
+          popAnim: true,
+          popScale: 1.05,
+          mode: 'glass',
+          lineHeightMultiplier: 1.32,
+          bgGrad: 'linear-gradient(135deg, #0f172a, #0c4a6e)'
+        },
+        {
+          id: 'devanagari-pro',
+          name: 'Devanagari Pro',
+          badge: 'Hindi',
+          fontFamily: '"Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", system-ui, sans-serif',
+          fontWeight: '800',
+          fontSize: 50,
+          posY: 79,
+          baseColor: '#FFFFFF',
+          highlightColor: '#FB923C',
+          strokeColor: '#09090B',
+          strokeWidth: 7,
+          shadowColor: 'rgba(0,0,0,0.8)',
+          shadowBlur: 10,
+          uppercase: false,
+          popAnim: true,
+          popScale: 1.08,
+          mode: 'outline',
+          lineHeightMultiplier: 1.44,
+          bgGrad: 'linear-gradient(135deg, #18181b, #431407)'
+        }
+      ];
+
+      // =========================================================================
+      // 2. APPLICATION STATE
+      // =========================================================================
+      const state = {
+        videoFile: null,
+        videoUrl: null,
+        videoLoaded: false,
+        videoWidth: 1080,
+        videoHeight: 1920,
+        duration: 0,
+
+        rawMasterWords: [],
+        masterWords: [],
+        segments: [],
+        wordsPerCaption: 4,
+
+        // Local VAD & Acoustic Envelope
+        audioSamples16k: null,
+        rmsEnvelope: null,
+        rmsStepSec: 0.01,
+        vadIntervals: [],
+        vadNoiseFloor: 0.01,
+        syncOffsetMs: 0,
+        isScrubbingWaveform: false,
+
+        // Local Whisper AI Pipeline (cached in memory & browser Cache Storage)
+        whisperPipeline: null,
+        whisperWords: null,
+        whisperModelId: null,
+        hasTrueWordTimestamps: false,
+
+        // Live Tap-to-Sync state (100% offline millisecond manual/assisted aligner)
+        tapSyncActive: false,
+        tapSyncTokens: [],
+        tapSyncIndex: 0,
+        tapSyncStamped: [],
+
+        // Active Template & Style
+        activeTemplateId: 'viral-cyan',
+        style: { ...TEMPLATES[0] },
+
+        // Audio Graph for Video Export
+        audioCtx: null,
+        mediaElementSource: null,
+        mediaStreamDest: null,
+
+        // Export State
+        isExporting: false,
+        exportRecorder: null,
+        exportCancelled: false,
+        exportDownloadUrl: null,
+
+        rafId: null,
+        vfcId: null,
+        activeSegmentId: null
+      };
+
+      // =========================================================================
+      // 3. DOM REFERENCES
+      // =========================================================================
+      const el = {
+        networkText: document.getElementById('networkText'),
+        languageSelect: document.getElementById('languageSelect'),
+        runLocalAiBtn: document.getElementById('runLocalAiBtn'),
+        panelLocalAiBtn: document.getElementById('panelLocalAiBtn'),
+        exportSrtBtn: document.getElementById('exportSrtBtn'),
+        exportVideoBtn: document.getElementById('exportVideoBtn'),
+
+        videoMetaText: document.getElementById('videoMetaText'),
+        replaceVideoBtn: document.getElementById('replaceVideoBtn'),
+        uploadDropzone: document.getElementById('uploadDropzone'),
+        browseVideoBtn: document.getElementById('browseVideoBtn'),
+        videoFileInput: document.getElementById('videoFileInput'),
+        srtFileInput: document.getElementById('srtFileInput'),
+        previewCanvas: document.getElementById('previewCanvas'),
+        sourceVideo: document.getElementById('sourceVideo'),
+        aiOverlay: document.getElementById('aiOverlay'),
+        aiTitle: document.getElementById('aiTitle'),
+        aiSub: document.getElementById('aiSub'),
+        aiProgressFill: document.getElementById('aiProgressFill'),
+
+        transportBar: document.getElementById('transportBar'),
+        waveformCanvas: document.getElementById('waveformCanvas'),
+        vadBadge: document.getElementById('vadBadge'),
+        syncOffsetSlider: document.getElementById('syncOffsetSlider'),
+        syncOffsetVal: document.getElementById('syncOffsetVal'),
+        syncMinusBtn: document.getElementById('syncMinusBtn'),
+        syncPlusBtn: document.getElementById('syncPlusBtn'),
+        syncResetBtn: document.getElementById('syncResetBtn'),
+        resnapVadBtn: document.getElementById('resnapVadBtn'),
+        seekSlider: document.getElementById('seekSlider'),
+        curTimeText: document.getElementById('curTimeText'),
+        durTimeText: document.getElementById('durTimeText'),
+        skipBackBtn: document.getElementById('skipBackBtn'),
+        playPauseBtn: document.getElementById('playPauseBtn'),
+        playIcon: document.getElementById('playIcon'),
+        pauseIcon: document.getElementById('pauseIcon'),
+        skipFwdBtn: document.getElementById('skipFwdBtn'),
+        muteBtn: document.getElementById('muteBtn'),
+        volumeSlider: document.getElementById('volumeSlider'),
+
+        tabBtns: document.querySelectorAll('.tab-btn'),
+        tabPanels: document.querySelectorAll('.tab-panel'),
+        capCountBadge: document.getElementById('capCountBadge'),
+        whisperModelSelect: document.getElementById('whisperModelSelect'),
+        aiEngineStatus: document.getElementById('aiEngineStatus'),
+        offlineScriptInput: document.getElementById('offlineScriptInput'),
+        syncScriptBtn: document.getElementById('syncScriptBtn'),
+        startTapSyncBtn: document.getElementById('startTapSyncBtn'),
+        tapSyncPanel: document.getElementById('tapSyncPanel'),
+        tapSyncCurrentWord: document.getElementById('tapSyncCurrentWord'),
+        tapSyncProgress: document.getElementById('tapSyncProgress'),
+        tapWordBtn: document.getElementById('tapWordBtn'),
+        finishTapSyncBtn: document.getElementById('finishTapSyncBtn'),
+        importSrtBtn: document.getElementById('importSrtBtn'),
+        templatesGrid: document.getElementById('templatesGrid'),
+        addSegBtn: document.getElementById('addSegBtn'),
+        captionsEmpty: document.getElementById('captionsEmpty'),
+        captionsList: document.getElementById('captionsList'),
+
+        styleFontSize: document.getElementById('styleFontSize'),
+        styleFontSizeVal: document.getElementById('styleFontSizeVal'),
+        stylePosY: document.getElementById('stylePosY'),
+        stylePosYVal: document.getElementById('stylePosYVal'),
+        styleStrokeWidth: document.getElementById('styleStrokeWidth'),
+        styleStrokeWidthVal: document.getElementById('styleStrokeWidthVal'),
+        styleWordsPerCaption: document.getElementById('styleWordsPerCaption'),
+        styleWordsPerCaptionVal: document.getElementById('styleWordsPerCaptionVal'),
+        styleHighlightColor: document.getElementById('styleHighlightColor'),
+        styleHighlightHex: document.getElementById('styleHighlightHex'),
+        styleBaseColor: document.getElementById('styleBaseColor'),
+        styleBaseHex: document.getElementById('styleBaseHex'),
+        styleUppercase: document.getElementById('styleUppercase'),
+        stylePopAnim: document.getElementById('stylePopAnim'),
+
+        exportModal: document.getElementById('exportModal'),
+        exportTitle: document.getElementById('exportTitle'),
+        exportSub: document.getElementById('exportSub'),
+        exportStatus: document.getElementById('exportStatus'),
+        exportPct: document.getElementById('exportPct'),
+        exportProgressBar: document.getElementById('exportProgressBar'),
+        cancelExportBtn: document.getElementById('cancelExportBtn'),
+        downloadReadyBtn: document.getElementById('downloadReadyBtn'),
+        closeExportBtn: document.getElementById('closeExportBtn'),
+
+        toastStack: document.getElementById('toastStack')
+      };
+
+      const ctx = el.previewCanvas.getContext('2d', { alpha: false });
+      const waveCtx = el.waveformCanvas.getContext('2d');
+
+      // =========================================================================
+      // 4. UTILITY HELPERS & DEVANAGARI-TO-HINGLISH TRANSLITERATOR
+      // =========================================================================
+      function getEffectiveTime(rawTime) {
+        return rawTime - (state.syncOffsetMs / 1000);
+      }
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return '00:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function formatSrtTime(sec) {
+        const clamped = Math.max(0, Number(sec) || 0);
+        const hrs = Math.floor(clamped / 3600);
+        const mins = Math.floor((clamped % 3600) / 60);
+        const secs = Math.floor(clamped % 60);
+        const ms = Math.round((clamped - Math.floor(clamped)) * 1000);
+        return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function uid() {
+        return 'seg_' + Math.random().toString(36).slice(2, 9);
+      }
+
+      function showToast(message, type = 'info') {
+        const colors = {
+          info: 'border-color:rgba(34,211,238,0.45);color:#f4f4f6;',
+          success: 'border-color:rgba(52,211,153,0.45);color:#d1fae5;',
+          warning: 'border-color:rgba(251,191,36,0.45);color:#fef3c7;',
+          error: 'border-color:rgba(251,113,133,0.45);color:#ffe4e6;'
+        };
+        const t = document.createElement('div');
+        t.className = 'toast';
+        t.setAttribute('style', colors[type] || colors.info);
+        t.textContent = message;
+        el.toastStack.appendChild(t);
+        setTimeout(() => {
+          t.style.opacity = '0';
+          t.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => t.remove(), 260);
+        }, 3800);
+      }
+
+      function switchTab(tabName) {
+        el.tabBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabName));
+        el.tabPanels.forEach(panel => panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`));
+      }
+
+      function updateNetworkStatus() {
+        if (!el.networkText) return;
+        el.networkText.textContent = navigator.onLine ? 'Online • Offline Ready' : 'Offline Mode Active';
+      }
+      window.addEventListener('online', updateNetworkStatus);
+      window.addEventListener('offline', updateNetworkStatus);
+
+      // Lightweight Devanagari -> Romanized Hinglish transliterator (100% offline)
+      function devanagariToHinglish(text) {
+        if (!/[\u0900-\u097F]/.test(text)) return text;
+        const vowels = {
+          'अ': 'a', 'आ': 'aa', 'इ': 'i', 'ई': 'ee', 'उ': 'u', 'ऊ': 'oo', 'ऋ': 'ri',
+          'ए': 'e', 'ऐ': 'ai', 'ओ': 'o', 'औ': 'au'
+        };
+        const matras = {
+          'ा': 'a', 'ि': 'i', 'ी': 'ee', 'ु': 'u', 'ू': 'oo', 'ृ': 'ri',
+          'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au', 'ं': 'n', 'ँ': 'n', 'ः': 'h', '्': ''
+        };
+        const consonants = {
+          'क': 'k', 'ख': 'kh', 'ग': 'g', 'घ': 'gh', 'ङ': 'ng',
+          'च': 'ch', 'छ': 'chh', 'ज': 'j', 'झ': 'jh', 'ञ': 'ny',
+          'ट': 't', 'ठ': 'th', 'ड': 'd', 'ढ': 'dh', 'ण': 'n',
+          'त': 't', 'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n',
+          'प': 'p', 'फ': 'ph', 'ब': 'b', 'भ': 'bh', 'म': 'm',
+          'य': 'y', 'र': 'r', 'ल': 'l', 'व': 'v', 'श': 'sh', 'ष': 'sh', 'स': 's', 'ह': 'h',
+          'क़': 'q', 'ख़': 'kh', 'ग़': 'gh', 'ज़': 'z', 'ड़': 'r', 'ढ़': 'rh', 'फ़': 'f'
+        };
+
+        let out = '';
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1] || '';
+          if (ch === '।') { out += '.'; continue; }
+          if (vowels[ch]) { out += vowels[ch]; continue; }
+          if (matras[ch] !== undefined) { out += matras[ch]; continue; }
+          if (consonants[ch]) {
+            out += consonants[ch];
+            const hasMatra = matras[next] !== undefined;
+            const isEnd = !next || /\s|[.,!?।]/.test(next);
+            if (!hasMatra && !isEnd) out += 'a';
+            continue;
+          }
+          out += ch;
+        }
+        return out;
+      }
+
+      // =========================================================================
+      // 5. VIDEO LOADING & SPEECH-BAND VAD AUDIO ANALYSIS
+      // =========================================================================
+      function handleVideoFile(file) {
+        const okExt = /\.(mp4|m4v|mov|webm|mkv|avi|3gp|ogv|mpg|mpeg)$/i.test((file && file.name) || '');
+        if (!file || !(String(file.type).startsWith('video/') || okExt)) {
+          showToast('Please select a valid video file (MP4, WebM, MOV).', 'error');
+          return;
+        }
+        if (state.videoUrl) URL.revokeObjectURL(state.videoUrl);
+
+        state.videoFile = file;
+        state.videoUrl = URL.createObjectURL(file);
+        state.tapSyncActive = false;
+        el.tapSyncPanel.classList.add('hidden');
+        state.rawMasterWords = [];
+        state.masterWords = [];
+        state.segments = [];
+        state.audioSamples16k = null;
+        state.rmsEnvelope = null;
+        state.vadIntervals = [];
+        state.whisperWords = null;
+        state.syncOffsetMs = 0;
+        el.syncOffsetSlider.value = 0;
+        el.syncOffsetVal.textContent = '0ms';
+        el.resnapVadBtn.disabled = true;
+        el.exportSrtBtn.disabled = true;
+        el.vadBadge.textContent = 'Analyzing voice waveform...';
+        renderCaptionsEditor();
+
+        el.sourceVideo.src = state.videoUrl;
+        el.sourceVideo.load();
+
+        el.sourceVideo.onloadedmetadata = () => {
+          state.videoLoaded = true;
+          state.videoWidth = el.sourceVideo.videoWidth || 1080;
+          state.videoHeight = el.sourceVideo.videoHeight || 1920;
+          state.duration = el.sourceVideo.duration || 0;
+
+          const maxDim = 1920;
+          const scale = Math.min(1, maxDim / Math.max(state.videoWidth, state.videoHeight));
+          el.previewCanvas.width = Math.round(state.videoWidth * scale);
+          el.previewCanvas.height = Math.round(state.videoHeight * scale);
+
+          el.uploadDropzone.classList.add('hidden');
+          el.previewCanvas.classList.remove('hidden');
+          el.replaceVideoBtn.classList.remove('hidden');
+          el.transportBar.classList.remove('disabled');
+          el.runLocalAiBtn.disabled = false;
+          el.panelLocalAiBtn.disabled = false;
+          el.syncScriptBtn.disabled = false;
+          el.startTapSyncBtn.disabled = false;
+          el.exportVideoBtn.disabled = false;
+
+          el.seekSlider.max = state.duration;
+          el.seekSlider.value = 0;
+          el.durTimeText.textContent = formatTime(state.duration);
+          el.curTimeText.textContent = '00:00';
+          el.videoMetaText.textContent = `${file.name} • ${state.videoWidth}×${state.videoHeight} • ${formatTime(state.duration)}`;
+
+          el.sourceVideo.currentTime = 0.01;
+          startRenderLoop();
+          analyzeAudioForVAD(file);
+          showToast('Video loaded! Analyzing speech-band waveform locally...', 'success');
+        };
+
+        el.sourceVideo.onerror = () => {
+          showToast('Could not load this video format in your browser.', 'error');
+        };
+      }
+
+      async function analyzeAudioForVAD(file) {
+        try {
+          const arrayBuffer = await file.arrayBuffer();
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          let tempCtx;
+          try { tempCtx = new AudioCtx({ sampleRate: 16000 }); } catch { tempCtx = new AudioCtx(); }
+          try {
+            const decoded = await tempCtx.decodeAudioData(arrayBuffer);
+            const targetRate = 16000;
+            const frameCount = Math.ceil(decoded.duration * targetRate);
+
+            // 1. Render clean 16kHz mono PCM with gentle 80Hz high-pass (removes DC offset & rumble)
+            //    and peak/RMS normalization so quiet voices are detected clearly by Whisper AI.
+            const offlineCtx = new OfflineAudioContext(1, frameCount, targetRate);
+            const src = offlineCtx.createBufferSource();
+            src.buffer = decoded;
+            const rumbleCut = offlineCtx.createBiquadFilter();
+            rumbleCut.type = 'highpass';
+            rumbleCut.frequency.value = 80;
+            src.connect(rumbleCut);
+            rumbleCut.connect(offlineCtx.destination);
+            src.start(0);
+            const rendered = await offlineCtx.startRendering();
+            const rawMono = rendered.getChannelData(0);
+
+            // Peak normalize audio to 0.92 (prevents quiet speech from being ignored by Whisper)
+            let peakAbs = 0;
+            for (let i = 0; i < rawMono.length; i++) {
+              const a = Math.abs(rawMono[i]);
+              if (a > peakAbs) peakAbs = a;
+            }
+            const normalized = new Float32Array(rawMono.length);
+            const gain = peakAbs > 0.001 ? Math.min(8.0, 0.92 / peakAbs) : 1.0;
+            for (let i = 0; i < rawMono.length; i++) {
+              normalized[i] = Math.max(-1, Math.min(1, rawMono[i] * gain));
+            }
+            state.audioSamples16k = normalized;
+
+            // 2. Render speech-band filtered (300Hz–3400Hz) mono for accurate vocal VAD
+            //    This strips out bass music, room rumble, and high-frequency hiss.
+            const vadCtx = new OfflineAudioContext(1, frameCount, targetRate);
+            const vadSrc = vadCtx.createBufferSource();
+            vadSrc.buffer = decoded;
+
+            const highpass = vadCtx.createBiquadFilter();
+            highpass.type = 'highpass';
+            highpass.frequency.value = 300;
+            highpass.Q.value = 0.7;
+
+            const lowpass = vadCtx.createBiquadFilter();
+            lowpass.type = 'lowpass';
+            lowpass.frequency.value = 3400;
+            lowpass.Q.value = 0.7;
+
+            vadSrc.connect(highpass);
+            highpass.connect(lowpass);
+            lowpass.connect(vadCtx.destination);
+            vadSrc.start(0);
+            const vadRendered = await vadCtx.startRendering();
+            const speechMono = vadRendered.getChannelData(0);
+
+            // 3. Compute 10ms-resolution RMS envelope with 3-frame smoothing
+            const samplesPerFrame = Math.round(targetRate * state.rmsStepSec);
+            const numFrames = Math.ceil(speechMono.length / samplesPerFrame);
+            const rawRms = new Float32Array(numFrames);
+
+            for (let i = 0; i < numFrames; i++) {
+              const s = i * samplesPerFrame;
+              const e = Math.min(speechMono.length, s + samplesPerFrame);
+              let sumSq = 0;
+              for (let j = s; j < e; j++) sumSq += speechMono[j] * speechMono[j];
+              rawRms[i] = Math.sqrt(sumSq / Math.max(1, e - s));
+            }
+
+            const rms = new Float32Array(numFrames);
+            for (let i = 0; i < numFrames; i++) {
+              const prev = i > 0 ? rawRms[i - 1] : rawRms[i];
+              const next = i < numFrames - 1 ? rawRms[i + 1] : rawRms[i];
+              rms[i] = (prev + rawRms[i] * 2 + next) * 0.25;
+            }
+            state.rmsEnvelope = rms;
+
+            // 4. Dual-threshold hysteresis VAD (handles background music without chopping vocals)
+            const sorted = Float32Array.from(rms).sort();
+            const p10 = sorted[Math.floor(sorted.length * 0.10)] || 0.001;
+            const p50 = sorted[Math.floor(sorted.length * 0.50)] || 0.01;
+            const p92 = sorted[Math.floor(sorted.length * 0.92)] || 0.05;
+            const dynamicRange = Math.max(0.004, p92 - p10);
+
+            // Onset threshold is stricter; release threshold holds steady to avoid clipping soft word endings
+            const onsetThresh = Math.max(p10 + dynamicRange * 0.18, Math.min(p50 * 0.95, p10 * 2.2), 0.005);
+            const releaseThresh = onsetThresh * 0.62;
+            state.vadNoiseFloor = onsetThresh;
+
+            const rawIv = [];
+            let inSpeech = false;
+            let segStart = 0;
+            for (let i = 0; i < numFrames; i++) {
+              if (!inSpeech && rms[i] >= onsetThresh) {
+                inSpeech = true;
+                // Step back 20ms to catch soft consonant onsets (s, t, p, k)
+                segStart = Math.max(0, (i - 2) * state.rmsStepSec);
+              } else if (inSpeech && rms[i] < releaseThresh) {
+                inSpeech = false;
+                rawIv.push({ start: segStart, end: (i + 2) * state.rmsStepSec });
+              }
+            }
+            if (inSpeech) rawIv.push({ start: segStart, end: numFrames * state.rmsStepSec });
+
+            // Merge tiny micro-gaps (< 180ms) inside words/phrases
+            const merged = [];
+            for (const iv of rawIv) {
+              if (merged.length > 0 && (iv.start - merged[merged.length - 1].end) < 0.18) {
+                merged[merged.length - 1].end = Math.max(merged[merged.length - 1].end, iv.end);
+              } else {
+                merged.push({ ...iv });
+              }
+            }
+            state.vadIntervals = merged.filter(iv => (iv.end - iv.start) >= 0.08);
+            el.vadBadge.textContent = `Speech-Band VAD • ${state.vadIntervals.length} voice segments`;
+          } finally {
+            tempCtx.close().catch(() => {});
+          }
+        } catch {
+          el.vadBadge.textContent = 'No audio track detected';
+        }
+      }
+
+      // Syllable-aware phonetic weight estimator (supports English, Hinglish & Hindi Devanagari)
+      function getWordPhoneticWeight(word) {
+        const clean = String(word || '').trim();
+        if (!clean) return 1.5;
+
+        let syllables = 0;
+        // Hindi Devanagari: count consonant/vowel aksharas
+        if (/[\u0900-\u097F]/.test(clean)) {
+          const matches = clean.match(/[\u0905-\u0939\u0958-\u095F]/g);
+          syllables = matches ? matches.length : clean.length * 0.6;
+        } else {
+          // English / Hinglish: count vowel clusters
+          const letters = clean.toLowerCase().replace(/[^a-z0-9]/g, '');
+          const vowelGroups = letters.match(/[aeiouy]+/g);
+          syllables = vowelGroups ? vowelGroups.length : Math.max(1, Math.ceil(letters.length / 3));
+          if (letters.length > 3 && letters.endsWith('e') && !letters.endsWith('le') && syllables > 1) {
+            syllables -= 0.5;
+          }
+        }
+
+        let pauseWeight = 0;
+        if (/[.!?।]$/.test(clean)) pauseWeight = 0.7;
+        else if (/[,;:]$/.test(clean)) pauseWeight = 0.35;
+
+        return Math.max(1.0, syllables) + pauseWeight;
+      }
+
+      // Build full-context Whisper transcription windows (up to 24s each) split at quiet valleys.
+      // IMPORTANT: Never chop audio into tiny VAD snippets (that ruins Whisper context)
+      // and never exceed 28s (bypasses Transformers.js chunk_length_s=30 timestamp bug #1358).
+      function buildWhisperContextWindows(totalDur) {
+        if (totalDur <= 20.0) {
+          return [{ start: 0, end: totalDur }];
+        }
+
+        const windows = [];
+        let cursor = 0;
+        const targetWin = 15.0;
+        const maxWin = 20.0;
+        const rms = state.rmsEnvelope;
+        const step = state.rmsStepSec;
+
+        while (cursor < totalDur - 0.15) {
+          if (totalDur - cursor <= maxWin) {
+            windows.push({ start: cursor, end: totalDur });
+            break;
+          }
+
+          let splitTime = cursor + targetWin;
+          // Search for the quietest energy valley between +16s and +24.5s so we never cut mid-word
+          if (rms && rms.length > 0) {
+            const minF = Math.max(0, Math.floor((cursor + 10.0) / step));
+            const maxF = Math.min(rms.length - 1, Math.floor((cursor + 18.5) / step));
+            let minEnergy = Infinity;
+            let bestF = Math.floor(splitTime / step);
+            for (let f = minF; f <= maxF; f++) {
+              // Average over 100ms window to find a true pause
+              let sum = 0;
+              let cnt = 0;
+              for (let k = Math.max(0, f - 5); k <= Math.min(rms.length - 1, f + 5); k++) {
+                sum += rms[k];
+                cnt++;
+              }
+              const avg = sum / Math.max(1, cnt);
+              if (avg < minEnergy) {
+                minEnergy = avg;
+                bestF = f;
+              }
+            }
+            splitTime = Math.min(totalDur, bestF * step);
+          }
+
+          windows.push({ start: cursor, end: splitTime });
+          cursor = splitTime;
+        }
+        return windows;
+      }
+
+      // Gentle Non-Destructive Refinement for TRUE Whisper Cross-Attention Word Timestamps.
+      // Preserves exact AI word-by-word sync without overwriting internal word timings!
+      function refineTrueWordTimestamps(words) {
+        if (!words || words.length === 0) return [];
+        const dur = state.duration || words[words.length - 1].end;
+        const rms = state.rmsEnvelope;
+        const step = state.rmsStepSec;
+        const threshold = state.vadNoiseFloor || 0.008;
+        const frameOf = (t) => Math.max(0, Math.min((rms ? rms.length : 1) - 1, Math.round(t / step)));
+
+        const cleaned = words.map(w => ({
+          word: w.word,
+          start: Math.max(0, Math.min(dur - 0.05, Number(w.start) || 0)),
+          end: Math.max(0.06, Math.min(dur, Number(w.end) || 0.2))
+        }));
+
+        // Only gently snap the FIRST word after a clear pause (> 0.35s) within ±100ms to exact vocal onset
+        if (rms && rms.length > 0) {
+          for (let i = 0; i < cleaned.length; i++) {
+            const isPhraseStart = i === 0 || (cleaned[i].start - cleaned[i - 1].end) > 0.35;
+            if (!isPhraseStart) continue;
+
+            const t0 = cleaned[i].start;
+            const targetF = frameOf(t0);
+            const fMin = frameOf(Math.max(i > 0 ? cleaned[i - 1].end + 0.02 : 0, t0 - 0.10));
+            const fMax = frameOf(Math.min(cleaned[i].end - 0.05, t0 + 0.10));
+            let bestF = -1;
+            let bestDist = Infinity;
+
+            for (let f = fMin; f <= fMax; f++) {
+              if ((f === 0 || rms[f - 1] < threshold) && rms[f] >= threshold) {
+                const d = Math.abs(f - targetF);
+                if (d < bestDist) {
+                  bestDist = d;
+                  bestF = f;
+                }
+              }
+            }
+            if (bestF >= 0) {
+              const snapped = bestF * step;
+              cleaned[i].start = Number(snapped.toFixed(3));
+              if (cleaned[i].end <= cleaned[i].start + 0.06) {
+                cleaned[i].end = Number(Math.min(dur, cleaned[i].start + 0.12).toFixed(3));
+              }
+            }
+          }
+        }
+
+        // Guarantee strictly monotonic, non-overlapping timestamps
+        for (let i = 0; i < cleaned.length; i++) {
+          if (i > 0 && cleaned[i].start < cleaned[i - 1].end) {
+            cleaned[i].start = cleaned[i - 1].end;
+          }
+          if (cleaned[i].end <= cleaned[i].start + 0.05) {
+            const nextStart = i < cleaned.length - 1 ? cleaned[i + 1].start : dur;
+            cleaned[i].end = Number(Math.min(dur, Math.max(cleaned[i].start + 0.06, Math.min(nextStart, cleaned[i].start + 0.18))).toFixed(3));
+          }
+        }
+        return cleaned;
+      }
+
+      // Acoustic Closest-Onset/Offset Snapping & Energy-Weighted Pacing Refiner
+      // (Used for Offline Script Auto-Sync, .SRT Re-Snap, or chunk-level fallback)
+      function alignWordsToAcousticEnvelope(words) {
+        if (!words || words.length === 0) return [];
+        const cloned = words.map(w => ({ ...w }));
+        const rms = state.rmsEnvelope;
+        const step = state.rmsStepSec;
+        const dur = state.duration || cloned[cloned.length - 1].end;
+        if (!rms || rms.length === 0) return cloned;
+
+        const threshold = state.vadNoiseFloor || 0.008;
+        const frameOf = (t) => Math.max(0, Math.min(rms.length - 1, Math.round(t / step)));
+
+        const phrases = [];
+        let curr = [];
+        for (const w of cloned) {
+          const prev = curr[curr.length - 1];
+          if (prev && (w.start - prev.end) > 0.28) {
+            phrases.push(curr);
+            curr = [];
+          }
+          curr.push(w);
+        }
+        if (curr.length > 0) phrases.push(curr);
+
+        const aligned = [];
+        for (const phrase of phrases) {
+          let pStart = phrase[0].start;
+          let pEnd = phrase[phrase.length - 1].end;
+
+          const targetStartF = frameOf(pStart);
+          const fMin = frameOf(Math.max(0, pStart - 0.35));
+          const fMax = frameOf(Math.min(dur, pStart + 0.35));
+          let bestOnsetF = -1;
+          let bestOnsetDist = Infinity;
+
+          for (let f = fMin; f <= fMax; f++) {
+            const prevLow = f === 0 || rms[f - 1] < threshold;
+            const currHigh = rms[f] >= threshold && rms[Math.min(rms.length - 1, f + 1)] >= threshold * 0.9;
+            if (prevLow && currHigh) {
+              const dist = Math.abs(f - targetStartF);
+              if (dist < bestOnsetDist) {
+                bestOnsetDist = dist;
+                bestOnsetF = f;
+              }
+            }
+          }
+          if (bestOnsetF >= 0) pStart = bestOnsetF * step;
+
+          const targetEndF = frameOf(pEnd);
+          const eMin = frameOf(Math.max(pStart + 0.10, pEnd - 0.35));
+          const eMax = frameOf(Math.min(dur, pEnd + 0.35));
+          let bestOffsetF = -1;
+          let bestOffsetDist = Infinity;
+
+          for (let f = eMin; f <= eMax; f++) {
+            const currHigh = rms[f] >= threshold * 0.85;
+            const nextLow = f === rms.length - 1 || rms[f + 1] < threshold * 0.85;
+            if (currHigh && nextLow) {
+              const dist = Math.abs(f - targetEndF);
+              if (dist < bestOffsetDist) {
+                bestOffsetDist = dist;
+                bestOffsetF = f;
+              }
+            }
+          }
+          if (bestOffsetF >= 0) pEnd = Math.min(dur, (bestOffsetF + 2) * step);
+
+          const minPhraseDur = Math.min(dur - pStart, 0.10 * phrase.length);
+          pEnd = Math.max(pStart + minPhraseDur, pEnd);
+
+          // Build cumulative vocal energy curve across [pStart, pEnd] so words track active syllables
+          const startF = frameOf(pStart);
+          const endF = Math.max(startF + 1, frameOf(pEnd));
+          const cumEnergy = new Float64Array(endF - startF + 1);
+          for (let i = 1; i < cumEnergy.length; i++) {
+            const eVal = Math.max(0.002, rms[startF + i - 1]);
+            cumEnergy[i] = cumEnergy[i - 1] + Math.pow(eVal, 0.65);
+          }
+          const totalEnergy = cumEnergy[cumEnergy.length - 1] || 1;
+
+          const weights = phrase.map(w => getWordPhoneticWeight(w.word));
+          const sumW = weights.reduce((a, b) => a + b, 0) || 1;
+
+          let accW = 0;
+          let prevTime = pStart;
+          for (let i = 0; i < phrase.length; i++) {
+            accW += weights[i];
+            const targetEnergy = (accW / sumW) * totalEnergy;
+            let wEnd = pEnd;
+
+            if (i < phrase.length - 1) {
+              // Binary search cumulative energy for exact syllable boundary
+              let lo = 0;
+              let hi = cumEnergy.length - 1;
+              while (lo < hi) {
+                const mid = (lo + hi) >> 1;
+                if (cumEnergy[mid] < targetEnergy) lo = mid + 1;
+                else hi = mid;
+              }
+              wEnd = (startF + lo) * step;
+              wEnd = Math.max(prevTime + 0.07, Math.min(pEnd - 0.06 * (phrase.length - 1 - i), wEnd));
+            }
+
+            aligned.push({
+              word: phrase[i].word,
+              start: Number(prevTime.toFixed(3)),
+              end: Number(Math.max(prevTime + 0.07, wEnd).toFixed(3))
+            });
+            prevTime = Math.max(prevTime + 0.07, wEnd);
+          }
+        }
+
+        for (let i = 0; i < aligned.length; i++) {
+          aligned[i].start = Math.max(0, Math.min(dur - 0.05, aligned[i].start));
+          if (i > 0 && aligned[i].start < aligned[i - 1].end) aligned[i].start = aligned[i - 1].end;
+          aligned[i].end = Math.max(aligned[i].start + 0.06, Math.min(dur, aligned[i].end));
+        }
+        return aligned;
+      }
+
+      // =========================================================================
+      // 6. ENGINE 1: LOCAL IN-BROWSER WHISPER AI (TRANSFORMERS.JS v3 + WORD TIMESTAMPS)
+      // =========================================================================
+      const RT_VER = '3.8.1';
+      function idbOp(mode, fn) {
+        return new Promise((res, rej) => {
+          const r = indexedDB.open('captionx-runtime', 1);
+          r.onupgradeneeded = () => r.result.createObjectStore('f');
+          r.onerror = () => rej(r.error);
+          r.onsuccess = () => {
+            const tx = r.result.transaction('f', mode);
+            const q = fn(tx.objectStore('f'));
+            tx.oncomplete = () => res(q.result);
+            tx.onerror = () => rej(tx.error);
+          };
+        });
+      }
+      // Cache-first: IndexedDB -> ./vendor/ (local folder) -> CDN (only the very first time)
+      async function runtimeAsset(name) {
+        try { const hit = await idbOp('readonly', s => s.get(name)); if (hit) return hit; } catch {}
+        for (const u of [`./vendor/${name}`, `https://cdn.jsdelivr.net/npm/@huggingface/transformers@${RT_VER}/dist/${name}`]) {
+          try {
+            const r = await fetch(u);
+            if (!r.ok) continue;
+            const blob = await r.blob();
+            try { await idbOp('readwrite', s => s.put(blob, name)); } catch {}
+            return blob;
+          } catch {}
+        }
+        throw new Error('AI engine files are not cached yet. Connect to the internet ONCE to install them; after that it works fully offline.');
+      }
+      async function loadTransformersLibrary() {
+        try { navigator.storage?.persist?.(); } catch {}
+        const files = ['transformers.min.js', 'ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.jsep.wasm'];
+        const [js, mjs, wasm] = await Promise.all(files.map(runtimeAsset));
+        const url = (b, t) => URL.createObjectURL(new Blob([b], { type: t }));
+        const mod = await import(url(js, 'text/javascript'));
+        if (!mod || typeof mod.pipeline !== 'function') throw new Error('Could not start the local Whisper AI runtime.');
+        if (mod.env?.backends?.onnx?.wasm) {
+          mod.env.backends.onnx.wasm.wasmPaths = { mjs: url(mjs, 'text/javascript'), wasm: url(wasm, 'application/wasm') };
+        }
+        return mod;
+      }
+
+      // Snap Whisper word times to real speech: trims leading/trailing silence and stops words
+      // from stretching across pauses (the main cause of captions drifting from the voice).
+      function snapWordsToSpeech(words) {
+        const iv = state.vadIntervals || [];
+        if (!iv.length || !words.length) return words;
+        return words.map(w0 => {
+          const w = { ...w0 };
+          const near = iv.filter(v => v.end > w.start - 0.35 && v.start < w.end + 0.35);
+          if (!near.length) return w;
+          const inside = near.filter(v => v.end > w.start && v.start < w.end);
+          if (inside.length) {
+            w.start = Math.max(w.start, inside[0].start - 0.03);
+            w.end = Math.min(w.end, inside[inside.length - 1].end + 0.04);
+            for (let i = 0; i < inside.length - 1; i++) {
+              if (inside[i + 1].start - inside[i].end > 0.4) { w.end = Math.min(w.end, inside[i].end + 0.04); break; }
+            }
+          } else {
+            const n = near.reduce((a, b) => Math.abs(b.start - w.start) < Math.abs(a.start - w.start) ? b : a);
+            const len = Math.max(0.12, w.end - w.start);
+            w.start = n.start; w.end = Math.min(n.end, n.start + len);
+          }
+          if (w.end < w.start + 0.06) w.end = w.start + 0.06;
+          return w;
+        });
+      }
+
+      // Align the user's own script to Whisper's heard words (edit-distance), so the script text
+      // is shown with Whisper's real timings; missing words are interpolated between neighbours.
+      function alignScriptToWhisper(scriptText, ww) {
+        const sw = scriptText.trim().split(/\s+/).filter(Boolean);
+        const nm = s => { let t = String(s); if (/[\u0900-\u097F]/.test(t)) t = devanagariToHinglish(t); return t.toLowerCase().replace(/[^a-z0-9\u0900-\u097F]/g, ''); };
+        const a = sw.map(nm), b = ww.map(w => nm(w.word));
+        const n = a.length, m = b.length;
+        const sub = (x, y) => x === y ? 0 : (x && y && (x.startsWith(y.slice(0, 2)) || y.startsWith(x.slice(0, 2)))) ? 0.5 : 1;
+        const D = Array.from({ length: n + 1 }, (_, i) => { const r = new Float32Array(m + 1); r[0] = i; return r; });
+        for (let j = 0; j <= m; j++) D[0][j] = j;
+        for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++)
+          D[i][j] = Math.min(D[i - 1][j - 1] + sub(a[i - 1], b[j - 1]), D[i - 1][j] + 1, D[i][j - 1] + 1);
+        const map = new Array(n).fill(-1);
+        let i = n, j = m;
+        while (i > 0 && j > 0) {
+          if (D[i][j] === D[i - 1][j - 1] + sub(a[i - 1], b[j - 1])) { map[i - 1] = j - 1; i--; j--; }
+          else if (D[i][j] === D[i - 1][j] + 1) i--; else j--;
+        }
+        const out = sw.map((w, k) => map[k] >= 0 ? { word: w, start: ww[map[k]].start, end: ww[map[k]].end } : { word: w, start: null, end: null });
+        const tEnd = ww[ww.length - 1].end;
+        for (let k = 0; k < n;) {
+          if (out[k].start !== null) { k++; continue; }
+          let e = k; while (e < n && out[e].start === null) e++;
+          const t0 = k > 0 ? out[k - 1].end : ww[0].start;
+          const t1 = e < n ? out[e].start : tEnd;
+          const span = Math.max(0.1 * (e - k), t1 - t0);
+          const wt = out.slice(k, e).map(x => getWordPhoneticWeight(x.word));
+          const sum = wt.reduce((p, q) => p + q, 0) || 1;
+          let c = t0;
+          for (let q = k; q < e; q++) { const d = (wt[q - k] / sum) * span; out[q].start = c; out[q].end = c + d; c += d; }
+          k = e;
+        }
+        return out;
+      }
+
+      async function isBrowserCacheAvailable() {
+        try {
+          if (typeof caches === 'undefined' || typeof caches.open !== 'function') return false;
+          await caches.open('captionx-cache-check');
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      function isWhisperArtifact(text) {
+        const t = String(text || '').trim();
+        if (!t) return true;
+        // Strip bracketed non-speech artifacts like [Music], [BLANK_AUDIO], (laughter), ♪
+        if (/^[\[\(].*[\]\)]$/.test(t)) return true;
+        if (/^[♪♫•.\-_,!?]+$/.test(t)) return true;
+        return false;
+      }
+
+      async function recoverMissedSpeech(words, opts, fix) {
+        const sr = 16000, total = state.audioSamples16k.length / sr, bursts = [];
+        for (const v of (state.vadIntervals || [])) {
+          const l = bursts[bursts.length - 1];
+          if (l && v.start - l.end < 0.25) l.end = v.end; else bursts.push({ ...v });
+        }
+        const gaps = bursts.filter(b => {
+          const len = b.end - b.start; if (len < 0.6 || len > 16) return false;
+          let cov = 0; for (const w of words) cov += Math.max(0, Math.min(w.end, b.end) - Math.max(w.start, b.start));
+          return cov < len * 0.35;
+        }).slice(0, 40);
+        const out = [];
+        for (let g = 0; g < gaps.length; g++) {
+          el.aiTitle.textContent = `Catching fast speech (${g + 1}/${gaps.length})...`;
+          const s = Math.max(0, gaps[g].start - 0.4), e = Math.min(total, gaps[g].end + 0.4);
+          const a = Math.floor(s * sr), b = Math.ceil(e * sr);
+          const slice = new Float32Array(b - a + Math.round(0.4 * sr));
+          slice.set(state.audioSamples16k.subarray(a, b), 0);
+          try {
+            const o = await state.whisperPipeline(slice, { ...opts, return_timestamps: 'word' });
+            for (const ch of (o.chunks || [])) {
+              const t = String(ch.text || '').trim();
+              if (isWhisperArtifact(t) || !ch.timestamp || typeof ch.timestamp[0] !== 'number') continue;
+              const t0 = s + ch.timestamp[0], t1 = s + (typeof ch.timestamp[1] === 'number' ? ch.timestamp[1] : ch.timestamp[0] + 0.2);
+              if (t0 > e) continue;
+              out.push({ word: fix(t), start: Number(t0.toFixed(3)), end: Number(Math.max(t0 + 0.06, t1).toFixed(3)) });
+            }
+          } catch {}
+        }
+        return out;
+      }
+
+      async function runLocalWhisperAI() {
+        if (!state.videoFile) return;
+
+        el.aiOverlay.classList.remove('hidden');
+        el.aiProgressFill.style.width = '5%';
+        el.runLocalAiBtn.disabled = true;
+        el.panelLocalAiBtn.disabled = true;
+
+        try {
+          if (!state.audioSamples16k) {
+            el.aiTitle.textContent = 'Normalizing Speech Audio...';
+            el.aiSub.textContent = 'Extracting 16kHz normalized speech audio locally on your device.';
+            await analyzeAudioForVAD(state.videoFile);
+          }
+
+          if (!state.audioSamples16k || state.audioSamples16k.length < 1600) {
+            throw new Error('This video has no decodable audio track.');
+          }
+
+          const langChoice = el.languageSelect.value;
+          let selectedModel = el.whisperModelSelect?.value || 'onnx-community/whisper-base_timestamped';
+
+          // Auto-select Hinglish Swift when user picks Hinglish and hasn't explicitly chosen Tiny
+          if (langChoice === 'hinglish' && selectedModel === 'onnx-community/whisper-base_timestamped') {
+            selectedModel = 'onnx-community/whisper-small_timestamped';
+            if (el.whisperModelSelect) el.whisperModelSelect.value = selectedModel;
+          }
+
+          const modelLabel = selectedModel.includes('small') ? 'Whisper Small' : selectedModel.includes('tiny') ? 'Whisper Tiny' : 'Whisper Base';
+
+          if (!state.whisperPipeline || state.whisperModelId !== selectedModel) {
+            el.aiTitle.textContent = `Loading ${modelLabel}...`;
+            el.aiSub.textContent = 'First run only: installing the AI engine + model into your browser storage. After this it works 100% offline.';
+
+            const transformers = await loadTransformersLibrary();
+            transformers.env.allowLocalModels = location.protocol.startsWith('http');
+            transformers.env.localModelPath = './models/';
+            transformers.env.useBrowserCache = await isBrowserCacheAvailable();
+
+            // Universal browser/iframe/Vercel compatibility (avoids SharedArrayBuffer worker crashes)
+            if (transformers.env.backends?.onnx?.wasm) {
+              transformers.env.backends.onnx.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 2) : 1;
+              transformers.env.backends.onnx.wasm.proxy = false;
+            }
+
+            const fileProgressMap = new Map();
+            const onProgress = (prog) => {
+              if (!prog) return;
+              if (prog.status === 'progress' && prog.file && typeof prog.progress === 'number') {
+                fileProgressMap.set(prog.file, prog.progress);
+                let total = 0;
+                fileProgressMap.forEach(v => { total += v; });
+                const avg = total / Math.max(1, fileProgressMap.size);
+                el.aiProgressFill.style.width = `${Math.max(8, Math.min(60, Math.round(avg * 0.6)))}%`;
+                const shortName = prog.file.split('/').pop();
+                el.aiSub.textContent = `Caching ${shortName} (${Math.round(prog.progress)}%) — saved offline automatically.`;
+              }
+            };
+
+            // Try 8-bit quantized WASM first; automatically fallback to default dtype if repo uses custom names
+            try {
+              state.whisperPipeline = await transformers.pipeline(
+                'automatic-speech-recognition',
+                selectedModel,
+                { device: 'wasm', dtype: 'q8', progress_callback: onProgress }
+              );
+            } catch {
+              state.whisperPipeline = await transformers.pipeline(
+                'automatic-speech-recognition',
+                selectedModel,
+                { device: 'wasm', progress_callback: onProgress }
+              );
+            }
+            state.whisperModelId = selectedModel;
+          }
+
+          const sampleRate = 16000;
+          const totalDur = state.audioSamples16k.length / sampleRate;
+          const windows = buildWhisperContextWindows(totalDur);
+
+          const isHinglishNativeModel = selectedModel.includes('hinglish');
+          const whisperOpts = { task: 'transcribe' };
+          if (isHinglishNativeModel) {
+            // Oriserve Whisper-Hindi2Hinglish-Swift expects the English language token to output Roman Hinglish
+            whisperOpts.language = 'english';
+          } else if (langChoice === 'en') {
+            whisperOpts.language = 'english';
+          } else if (langChoice === 'hi' || langChoice === 'hinglish') {
+            whisperOpts.language = 'hindi';
+          }
+          // Note: when langChoice === 'auto', omit language so Whisper auto-detects!
+
+          const extractedWords = [];
+          let usedTrueWordTimestamps = false;
+
+          for (let wIdx = 0; wIdx < windows.length; wIdx++) {
+            const win = windows[wIdx];
+            const winDur = Math.max(0.1, win.end - win.start);
+            const pct = 62 + Math.round((wIdx / Math.max(1, windows.length)) * 34);
+            el.aiTitle.textContent = windows.length > 1
+              ? `Transcribing Window ${wIdx + 1} of ${windows.length}...`
+              : `Detecting Speech & Exact Word Timings...`;
+            el.aiSub.textContent = `Running ${modelLabel} on ${formatTime(win.start)} – ${formatTime(win.end)} with cross-attention alignment.`;
+            el.aiProgressFill.style.width = `${pct}%`;
+
+            const sIdx = Math.floor(win.start * sampleRate);
+            const eIdx = Math.min(state.audioSamples16k.length, Math.ceil(win.end * sampleRate));
+            const rawLen = eIdx - sIdx;
+            if (rawLen < 1600) continue;
+            if (state.vadIntervals.length) {
+              const speech = state.vadIntervals.reduce((s, v) => s + Math.max(0, Math.min(v.end, win.end) - Math.max(v.start, win.start)), 0);
+              if (speech < 0.25) continue;
+            }
+
+            // Pad 0.40s of clean trailing silence (fixes Transformers.js end-of-clip cutoff bug #1358)
+            const padSamples = Math.round(0.40 * sampleRate);
+            const paddedSlice = new Float32Array(rawLen + padSamples);
+            paddedSlice.set(state.audioSamples16k.subarray(sIdx, eIdx), 0);
+
+            let output = null;
+            let gotWordMode = false;
+            try {
+              output = await state.whisperPipeline(paddedSlice, {
+                ...whisperOpts,
+                return_timestamps: 'word'
+              });
+              gotWordMode = true;
+            } catch {
+              try {
+                output = await state.whisperPipeline(paddedSlice, {
+                  ...whisperOpts,
+                  return_timestamps: true
+                });
+              } catch {
+                output = await state.whisperPipeline(paddedSlice, whisperOpts);
+              }
+            }
+
+            if (output && Array.isArray(output.chunks) && output.chunks.length > 0) {
+              const validChunks = output.chunks
+                .map(ch => ({
+                  text: String(ch.text || '').trim(),
+                  t0: (ch.timestamp && typeof ch.timestamp[0] === 'number' && Number.isFinite(ch.timestamp[0])) ? ch.timestamp[0] : null,
+                  t1: (ch.timestamp && typeof ch.timestamp[1] === 'number' && Number.isFinite(ch.timestamp[1])) ? ch.timestamp[1] : null
+                }))
+                .filter(ch => !isWhisperArtifact(ch.text));
+
+              if (gotWordMode && validChunks.some(c => c.t0 !== null && c.t1 !== null && c.t1 > c.t0)) {
+                usedTrueWordTimestamps = true;
+              }
+
+              let lastRelEnd = 0;
+              for (let c = 0; c < validChunks.length; c++) {
+                const ch = validChunks[c];
+                const nextValidStart = validChunks.slice(c + 1).find(n => n.t0 !== null)?.t0 ?? winDur;
+
+                let relStart = ch.t0 !== null ? Math.min(winDur - 0.05, Math.max(0, ch.t0)) : lastRelEnd;
+                if (relStart < lastRelEnd - 0.02) relStart = lastRelEnd;
+
+                let relEnd = ch.t1 !== null ? Math.min(winDur, ch.t1) : Math.min(winDur, nextValidStart);
+                if (relEnd <= relStart + 0.04) {
+                  relEnd = Math.min(winDur, relStart + Math.max(0.14, (winDur - relStart) / Math.max(1, validChunks.length - c)));
+                }
+                lastRelEnd = relEnd;
+
+                const tokens = ch.text.split(/\s+/).filter(t => !isWhisperArtifact(t));
+                if (tokens.length === 0) continue;
+
+                if (tokens.length === 1) {
+                  const rawTok = tokens[0];
+                  const finalWord = (langChoice === 'hinglish' && !isHinglishNativeModel)
+                    ? devanagariToHinglish(rawTok)
+                    : rawTok;
+                  extractedWords.push({
+                    word: finalWord,
+                    start: Number((win.start + relStart).toFixed(3)),
+                    end: Number((win.start + relEnd).toFixed(3))
+                  });
+                } else {
+                  // Multi-word chunk: distribute by syllable weight inside [relStart, relEnd]
+                  const tokWeights = tokens.map(t => getWordPhoneticWeight(t));
+                  const sumTokW = tokWeights.reduce((a, b) => a + b, 0) || 1;
+                  const span = Math.max(0.08, relEnd - relStart);
+                  let tokCursor = relStart;
+
+                  tokens.forEach((rawTok, idx) => {
+                    const finalWord = (langChoice === 'hinglish' && !isHinglishNativeModel)
+                      ? devanagariToHinglish(rawTok)
+                      : rawTok;
+                    const wSpan = (tokWeights[idx] / sumTokW) * span;
+                    const wStart = win.start + tokCursor;
+                    const wEnd = win.start + (idx === tokens.length - 1 ? relEnd : tokCursor + wSpan);
+                    tokCursor += wSpan;
+
+                    extractedWords.push({
+                      word: finalWord,
+                      start: Number(wStart.toFixed(3)),
+                      end: Number(Math.max(wStart + 0.06, wEnd).toFixed(3))
+                    });
+                  });
+                }
+              }
+            } else if (output && output.text && output.text.trim()) {
+              // Fallback: plain text returned without timestamps -> align across VAD speech bursts
+              const plain = (langChoice === 'hinglish' && !isHinglishNativeModel)
+                ? devanagariToHinglish(output.text.trim())
+                : output.text.trim();
+              const alignedPlain = distributeScriptAcrossVAD(plain, win.start, win.end);
+              extractedWords.push(...alignedPlain);
+            }
+          }
+
+          if (extractedWords.length > 0) {
+            const fixWord = t => (langChoice === 'hinglish' && !isHinglishNativeModel) ? devanagariToHinglish(t) : t;
+            const extra = (await recoverMissedSpeech(extractedWords, whisperOpts, fixWord))
+              .filter(n => !extractedWords.some(w => (n.start + n.end) / 2 > w.start && (n.start + n.end) / 2 < w.end));
+            if (extra.length) { extractedWords.push(...extra); extractedWords.sort((x, y) => x.start - y.start); }
+          }
+          el.aiProgressFill.style.width = '98%';
+
+          if (extractedWords.length === 0) {
+            if (el.aiEngineStatus) {
+              el.aiEngineStatus.textContent = 'No speech detected in audio. Try switching Language or use Offline Script Auto-Sync.';
+            }
+            showToast('No speech detected. Check your language selector or try Offline Script Sync!', 'warning');
+          } else {
+            state.hasTrueWordTimestamps = usedTrueWordTimestamps;
+            state.rawMasterWords = extractedWords;
+            // CRITICAL: Preserve Whisper's true word-level timestamps when available instead of overwriting them!
+            state.masterWords = usedTrueWordTimestamps
+              ? refineTrueWordTimestamps(snapWordsToSpeech(extractedWords))
+              : alignWordsToAcousticEnvelope(extractedWords);
+
+            state.whisperWords = usedTrueWordTimestamps ? state.masterWords.map(w => ({ ...w })) : null;
+            regroupSegmentsFromMaster();
+            el.resnapVadBtn.disabled = false;
+            el.exportSrtBtn.disabled = false;
+            if (el.aiEngineStatus) {
+              el.aiEngineStatus.textContent = `${modelLabel} (Cached Offline) • ${state.masterWords.length} words • ${usedTrueWordTimestamps ? 'True Cross-Attention Word Sync' : 'VAD Acoustic Sync'}`;
+            }
+            switchTab('captions');
+            showToast(`Detected & synced ${state.masterWords.length} words (${usedTrueWordTimestamps ? 'Exact Word Sync' : 'VAD Sync'})!`, 'success');
+          }
+        } catch (err) {
+          const msg = err?.message || 'Unexpected error loading AI model.';
+          if (el.aiEngineStatus) {
+            el.aiEngineStatus.textContent = `AI Status: ${msg}`;
+          }
+          showToast(
+            navigator.onLine
+              ? `AI Error: ${msg} — Try Whisper Tiny or Offline Script Auto-Sync!`
+              : 'Model not cached yet. Connect once to cache it offline, or use Offline Script Sync / Tap-to-Sync right now!',
+            'warning'
+          );
+        } finally {
+          el.aiOverlay.classList.add('hidden');
+          el.aiProgressFill.style.width = '0%';
+          el.runLocalAiBtn.disabled = false;
+          el.panelLocalAiBtn.disabled = false;
+        }
+      }
+
+      // =========================================================================
+      // 7. ENGINE 2: 100% ZERO-DOWNLOAD OFFLINE SCRIPT AUTO-SYNC + LIVE TAP-TO-SYNC
+      // =========================================================================
+      function distributeScriptAcrossVAD(scriptText, rangeStart = 0, rangeEnd = null) {
+        const tokens = scriptText.trim().split(/\s+/).filter(Boolean);
+        if (tokens.length === 0) return [];
+
+        const maxEnd = rangeEnd !== null ? rangeEnd : (state.duration || 10);
+        let intervals = state.vadIntervals
+          .filter(iv => iv.end > rangeStart && iv.start < maxEnd)
+          .map(iv => ({
+            start: Math.max(rangeStart, iv.start),
+            end: Math.min(maxEnd, iv.end)
+          }))
+          .filter(iv => (iv.end - iv.start) >= 0.08);
+
+        if (intervals.length === 0) {
+          intervals = [{ start: rangeStart, end: maxEnd }];
+        }
+
+        const rms = state.rmsEnvelope;
+        const step = state.rmsStepSec;
+
+        // Weight each VAD interval by its total speech-band energy (not just raw duration)
+        const ivEnergies = intervals.map(iv => {
+          if (!rms || rms.length === 0) return Math.max(0.1, iv.end - iv.start);
+          const f0 = Math.max(0, Math.floor(iv.start / step));
+          const f1 = Math.min(rms.length - 1, Math.ceil(iv.end / step));
+          let eSum = 0;
+          for (let f = f0; f <= f1; f++) eSum += Math.pow(Math.max(0.002, rms[f]), 0.65);
+          return Math.max(0.05, eSum);
+        });
+        const totalSpeechEnergy = ivEnergies.reduce((a, b) => a + b, 0) || 1;
+
+        const weights = tokens.map(t => getWordPhoneticWeight(t));
+        const totalWeight = weights.reduce((a, b) => a + b, 0) || 1;
+
+        // Allocate words across intervals proportional to speech energy
+        const words = [];
+        let tokIdx = 0;
+        let accEnergy = 0;
+
+        for (let ivIdx = 0; ivIdx < intervals.length && tokIdx < tokens.length; ivIdx++) {
+          const iv = intervals[ivIdx];
+          accEnergy += ivEnergies[ivIdx];
+          const targetCumWeight = (accEnergy / totalSpeechEnergy) * totalWeight;
+
+          const ivTokens = [];
+          let runningW = 0;
+          for (let k = 0; k < tokIdx; k++) runningW += weights[k];
+
+          while (tokIdx < tokens.length) {
+            if (ivIdx < intervals.length - 1 && ivTokens.length > 0 && runningW + weights[tokIdx] * 0.5 > targetCumWeight) {
+              break;
+            }
+            ivTokens.push(tokens[tokIdx]);
+            runningW += weights[tokIdx];
+            tokIdx++;
+          }
+
+          if (ivTokens.length === 0) continue;
+
+          // Inside this interval, align tokens using cumulative RMS speech energy
+          const startF = rms ? Math.max(0, Math.floor(iv.start / step)) : 0;
+          const endF = rms ? Math.min(rms.length - 1, Math.max(startF + 1, Math.ceil(iv.end / step))) : 1;
+          const cumE = new Float64Array(endF - startF + 1);
+          for (let i = 1; i < cumE.length; i++) {
+            const val = rms ? Math.max(0.002, rms[startF + i - 1]) : 1;
+            cumE[i] = cumE[i - 1] + Math.pow(val, 0.65);
+          }
+          const ivTotalE = cumE[cumE.length - 1] || 1;
+
+          const localWeights = ivTokens.map(t => getWordPhoneticWeight(t));
+          const localSumW = localWeights.reduce((a, b) => a + b, 0) || 1;
+
+          let localAcc = 0;
+          let prevT = iv.start;
+          for (let i = 0; i < ivTokens.length; i++) {
+            localAcc += localWeights[i];
+            let wEnd = iv.end;
+            if (i < ivTokens.length - 1 && rms && rms.length > 0) {
+              const targetE = (localAcc / localSumW) * ivTotalE;
+              let lo = 0;
+              let hi = cumE.length - 1;
+              while (lo < hi) {
+                const mid = (lo + hi) >> 1;
+                if (cumE[mid] < targetE) lo = mid + 1;
+                else hi = mid;
+              }
+              wEnd = Math.max(prevT + 0.07, Math.min(iv.end - 0.05 * (ivTokens.length - 1 - i), (startF + lo) * step));
+            } else if (i < ivTokens.length - 1) {
+              wEnd = prevT + (localWeights[i] / localSumW) * (iv.end - iv.start);
+            }
+
+            words.push({
+              word: ivTokens[i],
+              start: Number(prevT.toFixed(3)),
+              end: Number(Math.max(prevT + 0.07, wEnd).toFixed(3))
+            });
+            prevT = Math.max(prevT + 0.07, wEnd);
+          }
+        }
+
+        return words;
+      }
+
+      function syncOfflineScript() {
+        const txt = el.offlineScriptInput.value.trim();
+        if (!txt) {
+          showToast('Please paste or type your script first.', 'warning');
+          return;
+        }
+        const viaAI = !!(state.whisperWords && state.whisperWords.length);
+        const words = viaAI ? alignScriptToWhisper(txt, state.whisperWords) : distributeScriptAcrossVAD(txt);
+        state.hasTrueWordTimestamps = viaAI;
+        state.rawMasterWords = words;
+        state.masterWords = viaAI ? refineTrueWordTimestamps(snapWordsToSpeech(words)) : alignWordsToAcousticEnvelope(words);
+        regroupSegmentsFromMaster();
+        el.resnapVadBtn.disabled = false;
+        el.exportSrtBtn.disabled = false;
+        switchTab('captions');
+        showToast(viaAI ? `Script matched to AI-heard speech (${state.masterWords.length} words).` : `Synced ${state.masterWords.length} script words to speech energy. Tip: run Whisper AI first for tighter sync.`, 'success');
+      }
+
+      // Live Tap-to-Sync: Press SPACE or tap button as each word is spoken while the video plays
+      function startTapToSync() {
+        if (!state.videoLoaded) return;
+        const txt = el.offlineScriptInput.value.trim();
+        if (!txt) {
+          showToast('Paste your script in the box above first, then click Tap-to-Sync!', 'warning');
+          return;
+        }
+        const tokens = txt.split(/\s+/).filter(Boolean);
+        if (tokens.length === 0) return;
+
+        state.tapSyncActive = true;
+        state.tapSyncTokens = tokens;
+        state.tapSyncIndex = 0;
+        state.tapSyncStamped = [];
+
+        el.tapSyncPanel.classList.remove('hidden');
+        el.tapSyncCurrentWord.textContent = tokens[0];
+        el.tapSyncProgress.textContent = `Word 1 / ${tokens.length}`;
+
+        el.sourceVideo.currentTime = 0;
+        el.sourceVideo.play().catch(() => {});
+        showToast('Tap-to-Sync active! Press SPACE on the exact beat of each word.', 'info');
+      }
+
+      function recordTapWord() {
+        if (!state.tapSyncActive) return;
+        const now = Math.max(0, el.sourceVideo.currentTime || 0);
+        const idx = state.tapSyncIndex;
+
+        // Close previous word end time at the exact moment this word begins
+        if (state.tapSyncStamped.length > 0) {
+          const prev = state.tapSyncStamped[state.tapSyncStamped.length - 1];
+          prev.end = Number(Math.max(prev.start + 0.07, now).toFixed(3));
+        }
+
+        if (idx < state.tapSyncTokens.length) {
+          state.tapSyncStamped.push({
+            word: state.tapSyncTokens[idx],
+            start: Number(now.toFixed(3)),
+            end: Number(Math.min(state.duration || now + 0.4, now + 0.45).toFixed(3))
+          });
+          state.tapSyncIndex++;
+
+          // Live preview captions immediately while tapping!
+          state.rawMasterWords = state.tapSyncStamped.map(w => ({ ...w }));
+          state.masterWords = state.tapSyncStamped.map(w => ({ ...w }));
+          regroupSegmentsFromMaster();
+
+          if (state.tapSyncIndex >= state.tapSyncTokens.length) {
+            finishTapToSync();
+          } else {
+            el.tapSyncCurrentWord.textContent = state.tapSyncTokens[state.tapSyncIndex];
+            el.tapSyncProgress.textContent = `Word ${state.tapSyncIndex + 1} / ${state.tapSyncTokens.length}`;
+          }
+        }
+      }
+
+      function finishTapToSync() {
+        if (!state.tapSyncActive) return;
+        state.tapSyncActive = false;
+        el.tapSyncPanel.classList.add('hidden');
+        el.sourceVideo.pause();
+
+        if (state.tapSyncStamped.length > 0) {
+          const now = el.sourceVideo.currentTime || state.duration;
+          const last = state.tapSyncStamped[state.tapSyncStamped.length - 1];
+          last.end = Number(Math.max(last.start + 0.18, Math.min(state.duration, now + 0.25)).toFixed(3));
+
+          state.hasTrueWordTimestamps = true;
+          state.rawMasterWords = state.tapSyncStamped.map(w => ({ ...w }));
+          state.masterWords = state.tapSyncStamped.map(w => ({ ...w }));
+          regroupSegmentsFromMaster();
+          el.resnapVadBtn.disabled = false;
+          el.exportSrtBtn.disabled = false;
+          switchTab('captions');
+          showToast(`Tap-to-Sync finished! ${state.masterWords.length} words locked with exact timing.`, 'success');
+        }
+      }
+
+      // =========================================================================
+      // 8. ENGINE 3: OFFLINE .SRT IMPORTER
+      // =========================================================================
+      function parseSrtTime(tStr) {
+        const m = tStr.trim().match(/(\d+):(\d+):(\d+)[,.](\d+)/);
+        if (!m) return 0;
+        return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number(m[4]) / 1000;
+      }
+
+      function handleSrtImport(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const content = String(reader.result || '').replace(/\r\n/g, '\n');
+          const blocks = content.split(/\n\s*\n/);
+          const segs = [];
+          const allWords = [];
+
+          for (const block of blocks) {
+            const lines = block.trim().split('\n');
+            if (lines.length < 2) continue;
+            const timeLineIdx = lines.findIndex(l => l.includes('-->'));
+            if (timeLineIdx < 0) continue;
+            const [sStr, eStr] = lines[timeLineIdx].split('-->');
+            const start = parseSrtTime(sStr);
+            const end = Math.max(start + 0.15, parseSrtTime(eStr));
+            const text = lines.slice(timeLineIdx + 1).join(' ').replace(/<[^>]+>/g, '').trim();
+            if (!text) continue;
+
+            const seg = { id: uid(), start, end, words: [] };
+            redistributeWordsInSegment(seg, text);
+            segs.push(seg);
+            allWords.push(...seg.words);
+          }
+
+          if (segs.length === 0) {
+            showToast('Could not parse any subtitles from that .SRT file.', 'error');
+            return;
+          }
+
+          state.rawMasterWords = allWords;
+          state.masterWords = allWords;
+          state.segments = segs;
+          el.resnapVadBtn.disabled = !state.rmsEnvelope;
+          el.exportSrtBtn.disabled = false;
+          renderCaptionsEditor();
+          switchTab('captions');
+          showToast(`Imported ${segs.length} caption segments from .SRT!`, 'success');
+        };
+        reader.readAsText(file);
+      }
+
+      // =========================================================================
+      // 9. SEGMENT GROUPING, CANVAS RENDERING & WAVEFORM
+      // =========================================================================
+      function regroupSegmentsFromMaster() {
+        const words = state.masterWords;
+        const maxW = state.wordsPerCaption;
+        const segs = [];
+        let bucket = [];
+
+        for (const w of words) {
+          const prev = bucket[bucket.length - 1];
+          const pause = prev && (w.start - prev.end) > 0.45;
+          const endPunct = prev && /[.!?।]$/.test(prev.word);
+          if (bucket.length > 0 && (bucket.length >= maxW || pause || endPunct)) {
+            segs.push({ id: uid(), start: bucket[0].start, end: bucket[bucket.length - 1].end, words: bucket.map(x => ({ ...x })) });
+            bucket = [];
+          }
+          bucket.push(w);
+        }
+        if (bucket.length > 0) {
+          segs.push({ id: uid(), start: bucket[0].start, end: bucket[bucket.length - 1].end, words: bucket.map(x => ({ ...x })) });
+        }
+
+        state.segments = segs;
+        renderCaptionsEditor();
+      }
+
+      function redistributeWordsInSegment(seg, text) {
+        const tokens = text.trim().split(/\s+/).filter(Boolean);
+        if (tokens.length === 0) { seg.words = []; return; }
+        const totalDur = Math.max(0.15, seg.end - seg.start);
+        const weights = tokens.map(t => Math.max(2, t.length));
+        const sumW = weights.reduce((a, b) => a + b, 0) || 1;
+        let cur = seg.start;
+
+        seg.words = tokens.map((tok, i) => {
+          const d = (weights[i] / sumW) * totalDur;
+          const s = cur;
+          const e = i === tokens.length - 1 ? seg.end : Math.min(seg.end, cur + d);
+          cur = e;
+          return { word: tok, start: Number(s.toFixed(3)), end: Number(Math.max(s + 0.05, e).toFixed(3)) };
+        });
+      }
+
+      function drawRoundedRect(c, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rad, y);
+        c.arcTo(x + w, y, x + w, y + h, rad);
+        c.arcTo(x + w, y + h, x, y + h, rad);
+        c.arcTo(x, y + h, x, y, rad);
+        c.arcTo(x, y, x + w, y, rad);
+        c.closePath();
+      }
+
+      function renderCaptionOnCanvas(effectiveTime) {
+        const seg = state.segments.find(s => effectiveTime >= s.start && effectiveTime <= s.end);
+        if (!seg || !seg.words.length) return;
+
+        const W = el.previewCanvas.width;
+        const H = el.previewCanvas.height;
+        const s = state.style;
+        const baseScale = Math.min(W, H) / 1080;
+        const fontSize = Math.max(18, Math.round(s.fontSize * baseScale * 1.15));
+        const strokeWidth = Math.round(s.strokeWidth * baseScale * 1.15);
+        const lineHeight = fontSize * (s.lineHeightMultiplier || 1.3);
+        const maxLineW = W * 0.88;
+
+        ctx.save();
+        ctx.font = `${s.fontWeight} ${fontSize}px ${s.fontFamily}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineJoin = 'round';
+        ctx.miterLimit = 2;
+
+        const displayWords = seg.words.map((w, idx) => ({
+          ...w,
+          idx,
+          text: s.uppercase ? w.word.toUpperCase() : w.word,
+          isActive: effectiveTime >= w.start && effectiveTime <= w.end
+        }));
+
+        if (!displayWords.some(w => w.isActive)) {
+          let activeIdx = 0;
+          for (let i = 0; i < displayWords.length; i++) {
+            if (effectiveTime >= displayWords[i].start) activeIdx = i;
+          }
+          if (displayWords[activeIdx]) displayWords[activeIdx].isActive = true;
+        }
+
+        const spaceW = ctx.measureText(' ').width;
+        const lines = [];
+        let curLine = [];
+        let curW = 0;
+
+        for (const w of displayWords) {
+          const ww = ctx.measureText(w.text).width;
+          const add = curLine.length > 0 ? spaceW + ww : ww;
+          if (curLine.length > 0 && curW + add > maxLineW) {
+            lines.push({ words: curLine, width: curW });
+            curLine = [{ ...w, width: ww }];
+            curW = ww;
+          } else {
+            curLine.push({ ...w, width: ww });
+            curW += add;
+          }
+        }
+        if (curLine.length > 0) lines.push({ words: curLine, width: curW });
+
+        const totalH = lines.length * lineHeight;
+        const centerY = (s.posY / 100) * H;
+        const startY = centerY - totalH / 2 + lineHeight / 2;
+
+        if (s.mode === 'glass') {
+          const maxActualW = Math.max(...lines.map(l => l.width));
+          const padX = fontSize * 0.55;
+          const padY = fontSize * 0.35;
+          const bw = maxActualW + padX * 2;
+          const bh = totalH + padY * 1.4;
+          ctx.save();
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+          ctx.lineWidth = Math.max(1.5, 2 * baseScale);
+          drawRoundedRect(ctx, (W - bw) / 2, centerY - bh / 2, bw, bh, fontSize * 0.38);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        lines.forEach((line, li) => {
+          const y = startY + li * lineHeight;
+          let xCur = (W - line.width) / 2;
+
+          line.words.forEach(w => {
+            const cx = xCur + w.width / 2;
+            const pop = (w.isActive && s.popAnim) ? (s.popScale || 1.12) : 1.0;
+
+            ctx.save();
+            ctx.translate(cx, y);
+            if (pop !== 1.0) ctx.scale(pop, pop);
+
+            if (s.mode === 'pill' && w.isActive) {
+              const px = fontSize * 0.24;
+              const py = fontSize * 0.14;
+              ctx.fillStyle = s.highlightColor;
+              ctx.shadowColor = s.highlightColor;
+              ctx.shadowBlur = 18 * baseScale;
+              drawRoundedRect(ctx, -w.width / 2 - px, -fontSize * 0.55 - py, w.width + px * 2, fontSize * 1.1 + py * 2, fontSize * 0.28);
+              ctx.fill();
+              ctx.shadowBlur = 0;
+            }
+
+            ctx.shadowColor = s.shadowColor || 'rgba(0,0,0,0.85)';
+            ctx.shadowBlur = (s.shadowBlur || 10) * baseScale;
+            ctx.shadowOffsetY = 3 * baseScale;
+
+            if (strokeWidth > 0) {
+              ctx.strokeStyle = s.strokeColor || '#000000';
+              ctx.lineWidth = strokeWidth;
+              ctx.strokeText(w.text, 0, 0);
+            }
+
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetY = 0;
+            ctx.fillStyle = s.mode === 'pill' ? s.baseColor : (w.isActive ? s.highlightColor : s.baseColor);
+            ctx.fillText(w.text, 0, 0);
+            ctx.restore();
+
+            xCur += w.width + spaceW;
+          });
+        });
+
+        ctx.restore();
+      }
+
+      function renderWaveform(curTime) {
+        const canvas = el.waveformCanvas;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = window.devicePixelRatio || 1;
+        const tw = Math.round(rect.width * dpr);
+        const th = Math.round(rect.height * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+
+        const W = canvas.width;
+        const H = canvas.height;
+        const dur = state.duration || 1;
+
+        waveCtx.clearRect(0, 0, W, H);
+        waveCtx.fillStyle = '#09090b';
+        waveCtx.fillRect(0, 0, W, H);
+
+        if (state.vadIntervals.length > 0) {
+          waveCtx.fillStyle = 'rgba(34, 211, 238, 0.08)';
+          for (const iv of state.vadIntervals) {
+            waveCtx.fillRect((iv.start / dur) * W, 0, Math.max(1, ((iv.end - iv.start) / dur) * W), H);
+          }
+        }
+
+        const rms = state.rmsEnvelope;
+        if (rms && rms.length > 0) {
+          const bars = Math.min(Math.floor(rect.width / 2), 400);
+          const barW = W / bars;
+          let maxV = 0.01;
+          for (let i = 0; i < rms.length; i++) if (rms[i] > maxV) maxV = rms[i];
+
+          waveCtx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+          for (let b = 0; b < bars; b++) {
+            const sF = Math.floor((b / bars) * rms.length);
+            const eF = Math.max(sF + 1, Math.floor(((b + 1) / bars) * rms.length));
+            let peak = 0;
+            for (let f = sF; f < eF; f++) if (rms[f] > peak) peak = rms[f];
+            const barH = Math.max(2 * dpr, Math.min(1, peak / maxV) * (H * 0.72));
+            waveCtx.fillRect(b * barW, (H - barH) / 2, Math.max(1, barW - dpr), barH);
+          }
+        }
+
+        const offSec = state.syncOffsetMs / 1000;
+        for (const seg of state.segments) {
+          const vs = Math.max(0, seg.start + offSec);
+          const ve = Math.min(dur, seg.end + offSec);
+          if (ve <= vs) continue;
+          const x1 = (vs / dur) * W;
+          const x2 = (ve / dur) * W;
+          const isCur = curTime >= vs && curTime <= ve;
+          waveCtx.fillStyle = isCur ? 'rgba(34, 211, 238, 0.58)' : 'rgba(147, 51, 234, 0.42)';
+          waveCtx.fillRect(x1, H - 13 * dpr, Math.max(2 * dpr, x2 - x1), 9 * dpr);
+        }
+
+        const px = Math.max(0, Math.min(W, (curTime / dur) * W));
+        waveCtx.fillStyle = '#22d3ee';
+        waveCtx.fillRect(px - dpr, 0, 2 * dpr, H);
+      }
+
+      function renderFrame() {
+        if (!state.videoLoaded) return;
+        if (el.sourceVideo.readyState >= 2) {
+          ctx.drawImage(el.sourceVideo, 0, 0, el.previewCanvas.width, el.previewCanvas.height);
+        }
+        const rawT = el.sourceVideo.currentTime || 0;
+        const effT = getEffectiveTime(rawT);
+        renderCaptionOnCanvas(effT);
+
+        if (!state.isExporting) {
+          renderWaveform(rawT);
+          el.seekSlider.value = rawT;
+          el.curTimeText.textContent = formatTime(rawT);
+          highlightActiveEditorCard(effT);
+        } else {
+          const pct = state.duration > 0 ? Math.min(99, Math.round((rawT / state.duration) * 100)) : 0;
+          el.exportPct.textContent = `${pct}%`;
+          el.exportProgressBar.style.width = `${pct}%`;
+        }
+
+        state.rafId = requestAnimationFrame(renderFrame);
+      }
+
+      function startRenderLoop() {
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        if (state.vfcId && typeof el.sourceVideo.cancelVideoFrameCallback === 'function') {
+          el.sourceVideo.cancelVideoFrameCallback(state.vfcId);
+          state.vfcId = null;
+        }
+        state.rafId = requestAnimationFrame(renderFrame);
+
+        // Hook requestVideoFrameCallback when supported for exact frame-accurate caption sync
+        if (typeof el.sourceVideo.requestVideoFrameCallback === 'function') {
+          const onVideoFrame = () => {
+            if (!state.videoLoaded) return;
+            if (el.sourceVideo.readyState >= 2) {
+              ctx.drawImage(el.sourceVideo, 0, 0, el.previewCanvas.width, el.previewCanvas.height);
+            }
+            renderCaptionOnCanvas(getEffectiveTime(el.sourceVideo.currentTime || 0));
+            state.vfcId = el.sourceVideo.requestVideoFrameCallback(onVideoFrame);
+          };
+          state.vfcId = el.sourceVideo.requestVideoFrameCallback(onVideoFrame);
+        }
+      }
+
+      // =========================================================================
+      // 10. TEMPLATES GRID, STYLE SYNC & CAPTION EDITOR
+      // =========================================================================
+      function syncStyleControls() {
+        const s = state.style;
+        el.styleFontSize.value = s.fontSize;
+        el.styleFontSizeVal.textContent = `${s.fontSize}px`;
+        el.stylePosY.value = s.posY;
+        el.stylePosYVal.textContent = `${s.posY}%`;
+        el.styleStrokeWidth.value = s.strokeWidth;
+        el.styleStrokeWidthVal.textContent = `${s.strokeWidth}px`;
+        el.styleHighlightColor.value = s.highlightColor;
+        el.styleHighlightHex.textContent = s.highlightColor.toUpperCase();
+        el.styleBaseColor.value = s.baseColor;
+        el.styleBaseHex.textContent = s.baseColor.toUpperCase();
+        el.styleUppercase.checked = !!s.uppercase;
+        el.stylePopAnim.checked = !!s.popAnim;
+      }
+
+      function applyTemplate(id) {
+        const tpl = TEMPLATES.find(t => t.id === id);
+        if (!tpl) return;
+        state.activeTemplateId = tpl.id;
+        state.style = { ...tpl };
+        syncStyleControls();
+        renderTemplatesGrid();
+      }
+
+      function renderTemplatesGrid() {
+        el.templatesGrid.innerHTML = TEMPLATES.map(tpl => {
+          const selected = tpl.id === state.activeTemplateId;
+          const bWord = tpl.uppercase ? 'VOICE' : 'Voice';
+          const hWord = tpl.uppercase ? 'SYNC' : 'Sync';
+          const hiStyle = tpl.mode === 'pill'
+            ? `background:${tpl.highlightColor};color:#fff;padding:2px 7px;border-radius:6px;`
+            : `color:${tpl.highlightColor};`;
+          const boxStyle = tpl.mode === 'glass'
+            ? 'background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.16);padding:4px 9px;border-radius:8px;'
+            : '';
+
+          return `
+            <button type="button" class="tpl-card ${selected ? 'selected' : ''}" data-tpl="${tpl.id}">
+              <div class="tpl-preview" style="background:${tpl.bgGrad};">
+                <div style="font-family:${tpl.fontFamily};font-weight:900;font-size:14px;text-shadow:0 2px 6px rgba(0,0,0,0.9);${boxStyle}">
+                  <span style="color:${tpl.baseColor};">${bWord}</span>
+                  <span style="margin-left:4px;${hiStyle}">${hWord}</span>
+                </div>
+                <span class="tpl-badge">${tpl.badge}</span>
+              </div>
+              <div class="tpl-footer">
+                <span>${tpl.name}</span>
+                <span style="color:${selected ? 'var(--cyan)' : 'var(--dim)'};font-size:11px;">${selected ? 'Active' : ''}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        el.templatesGrid.querySelectorAll('.tpl-card').forEach(btn => {
+          btn.addEventListener('click', () => applyTemplate(btn.dataset.tpl));
+        });
+      }
+
+      function highlightActiveEditorCard(effectiveTime) {
+        const active = state.segments.find(s => effectiveTime >= s.start && effectiveTime <= s.end);
+        const activeId = active ? active.id : null;
+        if (activeId === state.activeSegmentId) return;
+        state.activeSegmentId = activeId;
+
+        el.captionsList.querySelectorAll('.seg-card').forEach(card => {
+          card.classList.toggle('active', card.dataset.segId === activeId);
+        });
+      }
+
+      function renderCaptionsEditor() {
+        const count = state.segments.length;
+        el.capCountBadge.textContent = count;
+        el.capCountBadge.classList.toggle('hidden', count === 0);
+        el.captionsEmpty.classList.toggle('hidden', count > 0);
+        el.exportSrtBtn.disabled = count === 0;
+
+        if (count === 0) {
+          el.captionsList.innerHTML = '';
+          return;
+        }
+
+        el.captionsList.innerHTML = state.segments.map((seg, idx) => {
+          const text = seg.words.map(w => w.word).join(' ');
+          return `
+            <div class="seg-card" data-seg-id="${seg.id}">
+              <div class="row-between">
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <button type="button" class="btn btn-secondary btn-xs mono seek-seg">#${idx + 1}</button>
+                  <input type="number" step="0.05" min="0" value="${seg.start.toFixed(2)}" class="num-input seg-start" />
+                  <span style="font-size:11px;color:var(--dim);">→</span>
+                  <input type="number" step="0.05" min="0" value="${seg.end.toFixed(2)}" class="num-input seg-end" />
+                </div>
+                <div style="display:flex;gap:4px;">
+                  <button type="button" class="btn btn-secondary btn-xs split-seg" title="Split">Split</button>
+                  ${idx < count - 1 ? '<button type="button" class="btn btn-secondary btn-xs merge-seg" title="Merge">Merge</button>' : ''}
+                  <button type="button" class="btn btn-secondary btn-xs del-seg" style="color:var(--rose);" title="Delete">×</button>
+                </div>
+              </div>
+              <input type="text" value="${escapeHtml(text)}" class="text-input seg-text" placeholder="Caption text..." />
+              <div class="row-between">
+                <div style="display:flex;gap:4px;">
+                  <button type="button" class="btn btn-secondary btn-xs mono nudge-back">-0.1s</button>
+                  <button type="button" class="btn btn-secondary btn-xs mono nudge-fwd">+0.1s</button>
+                </div>
+                <div style="display:flex;gap:4px;">
+                  <button type="button" class="btn btn-accent-soft btn-xs set-start-now">Start = Now</button>
+                  <button type="button" class="btn btn-secondary btn-xs set-end-now">End = Now</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        el.captionsList.querySelectorAll('.seg-card').forEach((card, idx) => {
+          const seg = state.segments[idx];
+          card.querySelector('.seek-seg').addEventListener('click', () => {
+            if (state.videoLoaded) el.sourceVideo.currentTime = Math.max(0, seg.start + state.syncOffsetMs / 1000);
+          });
+          card.querySelector('.seg-start').addEventListener('change', e => {
+            seg.start = Number(Math.min(Math.max(0, parseFloat(e.target.value) || 0), seg.end - 0.08).toFixed(2));
+            redistributeWordsInSegment(seg, seg.words.map(w => w.word).join(' '));
+            renderCaptionsEditor();
+          });
+          card.querySelector('.seg-end').addEventListener('change', e => {
+            seg.end = Number(Math.max(seg.start + 0.08, parseFloat(e.target.value) || seg.start + 0.5).toFixed(2));
+            redistributeWordsInSegment(seg, seg.words.map(w => w.word).join(' '));
+            renderCaptionsEditor();
+          });
+          card.querySelector('.seg-text').addEventListener('input', e => {
+            redistributeWordsInSegment(seg, e.target.value);
+          });
+          card.querySelector('.nudge-back').addEventListener('click', () => {
+            const newStart = Math.max(0, seg.start - 0.1);
+            const delta = newStart - seg.start;
+            seg.start = Number(newStart.toFixed(2));
+            seg.end = Number(Math.max(seg.start + 0.1, seg.end + delta).toFixed(2));
+            seg.words.forEach(w => {
+              w.start = Number(Math.max(0, w.start + delta).toFixed(3));
+              w.end = Number(Math.max(w.start + 0.05, w.end + delta).toFixed(3));
+            });
+            renderCaptionsEditor();
+          });
+          card.querySelector('.nudge-fwd').addEventListener('click', () => {
+            const delta = 0.1;
+            seg.start = Number((seg.start + delta).toFixed(2));
+            seg.end = Number((seg.end + delta).toFixed(2));
+            seg.words.forEach(w => {
+              w.start = Number((w.start + delta).toFixed(3));
+              w.end = Number((w.end + delta).toFixed(3));
+            });
+            renderCaptionsEditor();
+          });
+          card.querySelector('.set-start-now').addEventListener('click', () => {
+            if (!state.videoLoaded) return;
+            const now = Math.max(0, getEffectiveTime(el.sourceVideo.currentTime));
+            seg.start = Number(Math.min(now, seg.end - 0.1).toFixed(2));
+            redistributeWordsInSegment(seg, seg.words.map(w => w.word).join(' '));
+            renderCaptionsEditor();
+          });
+          card.querySelector('.set-end-now').addEventListener('click', () => {
+            if (!state.videoLoaded) return;
+            const now = Math.max(seg.start + 0.1, getEffectiveTime(el.sourceVideo.currentTime));
+            seg.end = Number(now.toFixed(2));
+            redistributeWordsInSegment(seg, seg.words.map(w => w.word).join(' '));
+            renderCaptionsEditor();
+          });
+          card.querySelector('.split-seg').addEventListener('click', () => {
+            if (seg.words.length < 2) { showToast('Need at least 2 words to split.', 'warning'); return; }
+            const mid = Math.ceil(seg.words.length / 2);
+            const a = seg.words.slice(0, mid);
+            const b = seg.words.slice(mid);
+            state.segments.splice(idx, 1,
+              { id: uid(), start: a[0].start, end: a[a.length - 1].end, words: a },
+              { id: uid(), start: b[0].start, end: b[b.length - 1].end, words: b }
+            );
+            renderCaptionsEditor();
+          });
+          const mergeBtn = card.querySelector('.merge-seg');
+          if (mergeBtn) {
+            mergeBtn.addEventListener('click', () => {
+              const next = state.segments[idx + 1];
+              if (!next) return;
+              seg.end = next.end;
+              seg.words = [...seg.words, ...next.words];
+              state.segments.splice(idx + 1, 1);
+              renderCaptionsEditor();
+            });
+          }
+          card.querySelector('.del-seg').addEventListener('click', () => {
+            state.segments.splice(idx, 1);
+            renderCaptionsEditor();
+          });
+        });
+      }
+
+      // =========================================================================
+      // 11. OFFLINE .SRT & WYSIWYG VIDEO EXPORT (WITH ORIGINAL AUDIO)
+      // =========================================================================
+      function exportSrt() {
+        if (!state.segments.length) return;
+        const off = state.syncOffsetMs / 1000;
+        const lines = state.segments.map((seg, i) => {
+          const s = Math.max(0, seg.start + off);
+          const e = Math.max(s + 0.1, seg.end + off);
+          return `${i + 1}\n${formatSrtTime(s)} --> ${formatSrtTime(e)}\n${seg.words.map(w => w.word).join(' ')}\n`;
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${(state.videoFile?.name || 'captions').replace(/\.[^.]+$/, '')}-jesseclips.srt`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Downloaded .SRT subtitle file!', 'success');
+      }
+
+      function ensureAudioGraph() {
+        if (!state.audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          state.audioCtx = new AudioCtx();
+          state.mediaElementSource = state.audioCtx.createMediaElementSource(el.sourceVideo);
+          state.mediaStreamDest = state.audioCtx.createMediaStreamDestination();
+          state.mediaElementSource.connect(state.audioCtx.destination);
+          state.mediaElementSource.connect(state.mediaStreamDest);
+        }
+        if (state.audioCtx.state === 'suspended') state.audioCtx.resume();
+      }
+
+      async function exportVideo() {
+        if (!state.videoLoaded || state.isExporting) return;
+        try { ensureAudioGraph(); } catch {}
+
+        state.isExporting = true;
+        state.exportCancelled = false;
+        if (state.exportDownloadUrl) { URL.revokeObjectURL(state.exportDownloadUrl); state.exportDownloadUrl = null; }
+
+        el.exportModal.classList.remove('hidden');
+        el.exportTitle.textContent = 'Rendering Captioned Video...';
+        el.exportSub.textContent = 'Burning captions & original audio locally in your browser. Please keep this tab active.';
+        el.exportStatus.textContent = 'Encoding frames...';
+        el.exportPct.textContent = '0%';
+        el.exportProgressBar.style.width = '0%';
+        el.cancelExportBtn.classList.remove('hidden');
+        el.downloadReadyBtn.classList.add('hidden');
+        el.closeExportBtn.classList.add('hidden');
+
+        const canvasStream = el.previewCanvas.captureStream(30);
+        const tracks = [...canvasStream.getVideoTracks()];
+        if (state.mediaStreamDest?.stream) {
+          state.mediaStreamDest.stream.getAudioTracks().forEach(t => tracks.push(t));
+        }
+        const combined = new MediaStream(tracks);
+
+        const mimes = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
+        const mimeType = mimes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+        const chunks = [];
+
+        try {
+          state.exportRecorder = new MediaRecorder(combined, {
+            mimeType: mimeType || undefined,
+            videoBitsPerSecond: 6000000
+          });
+        } catch {
+          state.isExporting = false;
+          el.exportModal.classList.add('hidden');
+          showToast('MediaRecorder export is not supported in this browser.', 'error');
+          return;
+        }
+
+        state.exportRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        state.exportRecorder.onstop = () => {
+          state.isExporting = false;
+          if (state.exportCancelled) {
+            el.exportModal.classList.add('hidden');
+            showToast('Video export cancelled.', 'info');
+            return;
+          }
+          const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+          const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+          state.exportDownloadUrl = URL.createObjectURL(blob);
+          const base = (state.videoFile?.name || 'jesseclips-studio').replace(/\.[^.]+$/, '');
+          el.downloadReadyBtn.href = state.exportDownloadUrl;
+          el.downloadReadyBtn.download = `${base}-captioned.${ext}`;
+
+          el.exportTitle.textContent = 'Export Complete!';
+          el.exportSub.textContent = 'Your video with burned-in captions is ready to download.';
+          el.exportStatus.textContent = 'Finished';
+          el.exportPct.textContent = '100%';
+          el.exportProgressBar.style.width = '100%';
+          el.cancelExportBtn.classList.add('hidden');
+          el.downloadReadyBtn.classList.remove('hidden');
+          el.closeExportBtn.classList.remove('hidden');
+          showToast('Captioned video rendered successfully!', 'success');
+        };
+
+        el.sourceVideo.pause();
+        el.sourceVideo.currentTime = 0;
+        const onEnd = () => {
+          el.sourceVideo.removeEventListener('ended', onEnd);
+          if (state.exportRecorder && state.exportRecorder.state !== 'inactive') state.exportRecorder.stop();
+        };
+        el.sourceVideo.addEventListener('ended', onEnd);
+
+        state.exportRecorder.start(250);
+        try {
+          await el.sourceVideo.play();
+        } catch {
+          state.exportCancelled = true;
+          state.exportRecorder.stop();
+          showToast('Could not start playback for export.', 'error');
+        }
+      }
+
+      // =========================================================================
+      // 12. EVENT LISTENERS & INIT
+      // =========================================================================
+      el.browseVideoBtn.addEventListener('click', e => { e.stopPropagation(); el.videoFileInput.click(); });
+      el.uploadDropzone.addEventListener('click', () => el.videoFileInput.click());
+      el.replaceVideoBtn.addEventListener('click', () => el.videoFileInput.click());
+      el.videoFileInput.addEventListener('change', e => { if (e.target.files?.[0]) handleVideoFile(e.target.files[0]); e.target.value = ''; });
+
+      ['dragenter', 'dragover'].forEach(ev => el.uploadDropzone.addEventListener(ev, e => { e.preventDefault(); el.uploadDropzone.classList.add('drop-active'); }));
+      ['dragleave', 'drop'].forEach(ev => el.uploadDropzone.addEventListener(ev, e => { e.preventDefault(); el.uploadDropzone.classList.remove('drop-active'); }));
+      el.uploadDropzone.addEventListener('drop', e => { if (e.dataTransfer?.files?.[0]) handleVideoFile(e.dataTransfer.files[0]); });
+
+      el.runLocalAiBtn.addEventListener('click', runLocalWhisperAI);
+      el.panelLocalAiBtn.addEventListener('click', runLocalWhisperAI);
+      el.languageSelect.addEventListener('change', () => {
+        const lang = el.languageSelect.value;
+        if (!el.whisperModelSelect) return;
+        if (lang === 'hinglish' && el.whisperModelSelect.value === 'onnx-community/whisper-base_timestamped') {
+          el.whisperModelSelect.value = 'onnx-community/whisper-small_timestamped';
+        } 
+      });
+      el.sourceVideo.addEventListener('ended', () => {
+        if (state.tapSyncActive) finishTapToSync();
+      });
+
+      el.syncScriptBtn.addEventListener('click', syncOfflineScript);
+      el.startTapSyncBtn.addEventListener('click', startTapToSync);
+      el.tapWordBtn.addEventListener('click', recordTapWord);
+      el.finishTapSyncBtn.addEventListener('click', finishTapToSync);
+
+      el.importSrtBtn.addEventListener('click', () => el.srtFileInput.click());
+      el.srtFileInput.addEventListener('change', e => {
+        if (e.target.files?.[0]) handleSrtImport(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      el.exportSrtBtn.addEventListener('click', exportSrt);
+      el.exportVideoBtn.addEventListener('click', exportVideo);
+
+      function togglePlay() {
+        if (!state.videoLoaded || state.isExporting) return;
+        if (el.sourceVideo.paused) el.sourceVideo.play().catch(() => {});
+        else el.sourceVideo.pause();
+      }
+      el.playPauseBtn.addEventListener('click', togglePlay);
+      el.previewCanvas.addEventListener('click', togglePlay);
+      el.sourceVideo.addEventListener('play', () => {
+        el.playIcon.classList.add('hidden');
+        el.pauseIcon.classList.remove('hidden');
+      });
+      el.sourceVideo.addEventListener('pause', () => {
+        el.playIcon.classList.remove('hidden');
+        el.pauseIcon.classList.add('hidden');
+      });
+
+      el.skipBackBtn.addEventListener('click', () => {
+        if (state.videoLoaded && !state.isExporting) {
+          el.sourceVideo.currentTime = Math.max(0, el.sourceVideo.currentTime - 2);
+        }
+      });
+      el.skipFwdBtn.addEventListener('click', () => {
+        if (state.videoLoaded && !state.isExporting) {
+          el.sourceVideo.currentTime = Math.min(state.duration, el.sourceVideo.currentTime + 2);
+        }
+      });
+      el.seekSlider.addEventListener('input', e => {
+        if (state.videoLoaded && !state.isExporting) {
+          el.sourceVideo.currentTime = parseFloat(e.target.value) || 0;
+        }
+      });
+
+      function seekFromWave(e) {
+        if (!state.videoLoaded || state.isExporting) return;
+        const rect = el.waveformCanvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const ratio = Math.max(0, Math.min(1, (cx - rect.left) / rect.width));
+        el.sourceVideo.currentTime = ratio * state.duration;
+      }
+      el.waveformCanvas.addEventListener('mousedown', e => { state.isScrubbingWaveform = true; seekFromWave(e); });
+      window.addEventListener('mousemove', e => { if (state.isScrubbingWaveform) seekFromWave(e); });
+      window.addEventListener('mouseup', () => { state.isScrubbingWaveform = false; });
+      el.waveformCanvas.addEventListener('touchstart', e => { state.isScrubbingWaveform = true; seekFromWave(e); }, { passive: true });
+      el.waveformCanvas.addEventListener('touchmove', e => { if (state.isScrubbingWaveform) seekFromWave(e); }, { passive: true });
+      el.waveformCanvas.addEventListener('touchend', () => { state.isScrubbingWaveform = false; });
+
+      function updateSyncOffset(ms) {
+        state.syncOffsetMs = Math.max(-1000, Math.min(1000, Math.round(ms / 10) * 10));
+        el.syncOffsetSlider.value = state.syncOffsetMs;
+        el.syncOffsetVal.textContent = `${state.syncOffsetMs > 0 ? '+' : ''}${state.syncOffsetMs}ms`;
+      }
+      el.syncOffsetSlider.addEventListener('input', e => updateSyncOffset(parseInt(e.target.value, 10)));
+      el.syncMinusBtn.addEventListener('click', () => updateSyncOffset(state.syncOffsetMs - 50));
+      el.syncPlusBtn.addEventListener('click', () => updateSyncOffset(state.syncOffsetMs + 50));
+      el.syncResetBtn.addEventListener('click', () => updateSyncOffset(0));
+      el.resnapVadBtn.addEventListener('click', () => {
+        if (!state.rawMasterWords.length) return;
+        state.masterWords = alignWordsToAcousticEnvelope(state.rawMasterWords);
+        regroupSegmentsFromMaster();
+        showToast('Re-snapped all captions to speech-band VAD peaks!', 'success');
+      });
+
+      el.volumeSlider.addEventListener('input', e => { el.sourceVideo.volume = parseFloat(e.target.value); el.sourceVideo.muted = el.sourceVideo.volume === 0; });
+      el.muteBtn.addEventListener('click', () => { el.sourceVideo.muted = !el.sourceVideo.muted; el.muteBtn.textContent = el.sourceVideo.muted ? 'Muted' : 'Vol'; });
+
+      window.addEventListener('keydown', e => {
+        const tag = document.activeElement?.tagName;
+        if (e.code === 'Space' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+          e.preventDefault();
+          if (state.tapSyncActive) {
+            recordTapWord();
+          } else {
+            togglePlay();
+          }
+        }
+      });
+
+      el.tabBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+      el.addSegBtn.addEventListener('click', () => {
+        const start = Number((state.videoLoaded ? Math.max(0, getEffectiveTime(el.sourceVideo.currentTime)) : 0).toFixed(2));
+        const seg = { id: uid(), start, end: Number((start + 2).toFixed(2)), words: [] };
+        redistributeWordsInSegment(seg, 'New caption here');
+        state.segments.push(seg);
+        state.segments.sort((a, b) => a.start - b.start);
+        renderCaptionsEditor();
+      });
+
+      el.styleFontSize.addEventListener('input', e => { state.style.fontSize = parseInt(e.target.value, 10); el.styleFontSizeVal.textContent = `${state.style.fontSize}px`; });
+      el.stylePosY.addEventListener('input', e => { state.style.posY = parseInt(e.target.value, 10); el.stylePosYVal.textContent = `${state.style.posY}%`; });
+      el.styleStrokeWidth.addEventListener('input', e => { state.style.strokeWidth = parseInt(e.target.value, 10); el.styleStrokeWidthVal.textContent = `${state.style.strokeWidth}px`; });
+      el.styleWordsPerCaption.addEventListener('input', e => {
+        state.wordsPerCaption = parseInt(e.target.value, 10);
+        el.styleWordsPerCaptionVal.textContent = `${state.wordsPerCaption} words`;
+        if (state.masterWords.length) regroupSegmentsFromMaster();
+      });
+      el.styleHighlightColor.addEventListener('input', e => { state.style.highlightColor = e.target.value; el.styleHighlightHex.textContent = e.target.value.toUpperCase(); });
+      el.styleBaseColor.addEventListener('input', e => { state.style.baseColor = e.target.value; el.styleBaseHex.textContent = e.target.value.toUpperCase(); });
+      el.styleUppercase.addEventListener('change', e => { state.style.uppercase = e.target.checked; });
+      el.stylePopAnim.addEventListener('change', e => { state.style.popAnim = e.target.checked; });
+
+      el.cancelExportBtn.addEventListener('click', () => {
+        state.exportCancelled = true;
+        el.sourceVideo.pause();
+        if (state.exportRecorder && state.exportRecorder.state !== 'inactive') state.exportRecorder.stop();
+        else { state.isExporting = false; el.exportModal.classList.add('hidden'); }
+      });
+      el.closeExportBtn.addEventListener('click', () => el.exportModal.classList.add('hidden'));
+
+      window.addEventListener('load', () => {
+        updateNetworkStatus();
+        renderTemplatesGrid();
+        syncStyleControls();
+      });
+    })();
+  </script>
+</body>
+</html>
